@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفاصيل الوحدة | ONE Development</title>
+<meta name="description" content="تفاصيل الوحدة: الشقق والأسعار، المخطط، الصور، الموقع، وحاسبة الأقساط.">
+<link rel="canonical" href="https://onedevelopment1.com/project.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#173B3A">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="ONE Development">
+<meta property="og:title" content="ONE Development">
+<meta property="og:description" content="مشاريع سكنية في 6 أكتوبر.">
+<meta property="og:url" content="https://onedevelopment1.com/project.html">
+<meta property="og:image" content="https://onedevelopment1.com/assets/img/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500&family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Alexandria:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/themes.css">
+</head>
+<body data-page="project">
+<script src="assets/loader.js"></script>
+<div id="site-header"></div>
+<main id="main"></main>
+<div id="site-footer"></div>
+
+<dialog class="lightbox" id="lightbox" aria-label="صور الوحدة" data-i18n-aria="lb.aria">
+  <img id="lbImg" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" type="button" id="lbPrev" aria-label="الصورة السابقة" data-i18n-aria="lb.prev">‹</button>
+    <span id="lbCount"></span>
+    <button class="lb-btn" type="button" id="lbNext" aria-label="الصورة التالية" data-i18n-aria="lb.next">›</button>
+    <button class="lb-btn" type="button" id="lbClose" aria-label="إغلاق" data-i18n-aria="lb.close">×</button>
+  </div>
+</dialog>
+
+<script src="assets/data.js"></script>
+<script src="assets/plan-473.js"></script>
+<script src="assets/facades.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/site.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+const p = projects.find(x => x.id === id);
+const main = document.getElementById("main");
+
+if (!p) {
+  document.body.classList.remove("over-hero");
+  main.innerHTML = `<section class="page-hero"><div class="container"><h1>${t("p.nfT")}</h1><p>${t("p.nfS")}</p><p style="margin-top:32px"><a class="btn btn-dark" href="${L("projects.html")}">${t("nav.all")} ${ARR}</a></p></div></section>`;
+  setSEO({ title: (IS_EN ? "Unit not found" : "الوحدة غير موجودة") + " | ONE Development", description: t("p.nfS"), path: "project.html" });
+  const r = document.createElement("meta"); r.name = "robots"; r.content = "noindex"; document.head.appendChild(r);
+} else {
+  const a = A(p.area), an = tr(a, "name") || "", name = tr(p, "name");
+  const done = p.status === "done", com = kindOf(A(p.area)) === "com";
+  const plan = planOf(p);
+  const prices = p.units.map(u => u.price), areasM = p.units.map(u => u.area);
+  const related = projects.filter(x => x.id !== p.id && x.area === p.area).slice(0, 3);
+  const gallery = (p.gallery || []).map(safeImg).filter(Boolean);
+  const pdf = safeImg(p.pdf) || p.pdf || "";
+  const pdfName = (p.name_en || p.id).replace(/\s+/g, "-") + "-floor-plan.pdf";
+  const loc = p.location || SITE.hq;
+
+  main.innerHTML = `
+  <section class="p-hero on-dark">
+    <div class="bg" id="heroBg" style="background-image:url('${esc(gallery[0] || "assets/img/b1.svg")}')"></div>
+    <div class="container">
+      <ol class="breadcrumb fade-late" aria-label="${t("bc.aria")}"><li><a href="${L("index.html")}">${t("bc.home")}</a></li><li><a href="${L("projects.html")}">${t("bc.projects")}</a></li><li><a href="${L("projects.html?area=" + a.id)}">${esc(an)}</a></li><li aria-current="page">${esc(name)}</li></ol>
+      <p class="kicker fade-late">${STATUS_LABELS[p.status]} · ${esc(an)}</p>
+      <h1><span class="line-wrap"><span style="--d:.1s">${esc(name)}</span></span></h1>
+      <p class="fade-late" style="font-size:clamp(17px,1.5vw,20px);color:var(--text-light);margin:20px 0 0;max-width:560px;font-weight:300">${esc(tr(p, "summary"))}</p>
+      <div class="fade-late" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:36px">
+        <a href="#contact" class="btn btn-accent" data-book data-project="${esc(p.id)}">${t("nav.book")} ${ARR}</a>
+        <a href="#layout" class="btn btn-outline">${t("p.pdfBtn")}</a>
+        <a href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t("p.waText", { n: name, a: an }))}" target="_blank" rel="noopener" class="btn btn-outline">${t("p.wa")}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="keyfacts reveal">
+      <div><small>${t("p.from")}</small><b>${money(Math.min(...prices))} ${CUR}</b></div>
+      <div><small>${t("p.sizes")}</small><b>${Math.min(...areasM)} – ${Math.max(...areasM)} m²</b></div>
+      <div><small>${t("p.down")}</small><b>${t("p.fromPct", { x: plan.minDown })}</b></div>
+      <div><small>${t("p.plan")}</small><b>${t("p.upTo", { y: yearsLabel(plan.maxYears, true) })}</b></div>
+      <div><small>${t("p.delivery")}</small><b>${esc(tr(p, "delivery"))}</b></div>
+    </div>
+  </div>
+
+  <nav class="subnav" aria-label="${t("p.nav")}"><div class="container">
+    <a href="#overview">${t("p.sOverview")}</a>${p.planOn !== false && planFor(p) ? `<a href="#floorplan">${t("p.sFloor")}</a>` : ""}<a href="#units">${t(com ? "p.sUnitsC" : "p.sUnits")}</a><a href="#layout">${t("p.sPlan")}</a><a href="#gallery">${t("p.sGallery")}</a><a href="#location">${t("p.sLocation")}</a><a href="#calc">${t("p.sCalc")}</a><a href="#contact">${t("p.sContact")}</a>
+  </div></nav>
+
+  <section class="section" id="overview">
+    <div class="container two-col">
+      <div>
+        <p class="kicker reveal">${t("p.sOverview")}</p>
+        <h2 class="section-title reveal">${t("p.aboutT", { n: esc(name) })}</h2>
+        <p class="lead-text reveal">${esc(tr(p, "desc"))}</p>
+        ${!done ? `<div class="reveal" style="margin-top:40px"><div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted)"><span>${t("p.stage")} <b style="color:var(--ink);font-weight:500">${esc(tr(p, "stage"))}</b></span><span class="latin">${p.progress || 0}%</span></div><div class="progress" style="height:3px"><i style="width:${p.progress || 0}%"></i></div></div>` : `<p class="status done reveal" style="margin-top:32px">${esc(tr(p, "stage"))}</p>`}
+        <h3 class="reveal" style="font-size:22px;font-weight:400;margin-top:56px">${t("p.features")}</h3>
+        <ul class="amen" data-stagger>${(tr(p, "amenities") || []).map(x => `<li class="reveal">${ICON.check}${esc(x)}</li>`).join("")}${tr(p, "floors") ? `<li class="reveal">${ICON.check}${esc(tr(p, "floors"))}</li>` : ""}</ul>
+      </div>
+      <aside><div class="sticky-card reveal" id="sideLead"></div></aside>
+    </div>
+  </section>
+
+  ${p.planOn !== false && planFor(p) ? `<section class="section section-sand" id="floorplan">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t("fp.k")}</p><h2 class="section-title reveal">${t("fp.title")}</h2><p class="section-sub reveal">${t("fp.sub")}</p></div></div>
+      <div id="fpRoot"></div>
+    </div>
+  </section>` : ""}
+
+  <section class="section" id="units">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t(com ? "p.sUnitsC" : "p.sUnits")}</p><h2 class="section-title reveal">${t(com ? "p.unitsTC" : "p.unitsT")}</h2></div></div>
+      <div class="table-wrap reveal"><table>
+        <caption class="sr-only">${esc(t(com ? "p.unitsCapC" : "p.unitsCap", { n: name }))}</caption>
+        <thead><tr><th>${t("p.thType")}</th><th>${t("p.thArea")}</th><th>${t(com ? "p.thFront" : "p.thRooms")}</th><th>${t("p.thPrice")}</th><th>${t("p.thDown", { x: plan.minDown })}</th><th></th></tr></thead>
+        <tbody>${p.units.map((u, i) => `<tr><td data-l="${t("p.thType")}">${esc(tr(u, "type"))}</td><td data-l="${t("p.thArea")}">${u.area} m²</td><td data-l="${t(com ? "p.thFront" : "p.thRooms")}">${com ? (u.front ? u.front + " m" : "—") : u.rooms}</td><td data-l="${t("p.thPrice")}"><b>${money(u.price)}</b> ${CUR}</td><td data-l="${esc(t("p.thDown", { x: plan.minDown }))}">${money(u.price * plan.minDown / 100)} ${CUR}</td><td class="u-act"><a class="link-line" href="#calc" data-unit="${i}">${t("p.calcBtn")}</a><a class="u-book" href="#contact" data-book data-project="${esc(p.id)}" data-unit="${esc(`${tr(u, "type")} ${u.area} m² – ${money(u.price)} ${CUR}`)}">${t("p.bookUnit")}</a></td></tr>`).join("")}</tbody>
+      </table></div>
+      <p style="font-size:13px;color:var(--muted);margin:18px 0 0">${t(com ? "p.priceNoteC" : "p.priceNote")}</p>
+    </div>
+  </section>
+
+  ${pdf ? `<section class="section section-sand" id="layout">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t("p.sPlan")}</p><h2 class="section-title reveal">${t("p.planT")}</h2><p class="section-sub reveal">${t("p.planS")}</p></div></div>
+      <div class="pdf-box reveal">
+        <div class="pdf-bar"><b style="font-weight:500">${esc(t("p.planBar", { n: name }))}</b>
+          <span style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ghost" href="${esc(pdf)}" target="_blank" rel="noopener">${t("p.openNew")}</a><a class="btn btn-dark" href="${esc(pdf)}" download="${esc(pdfName)}">${t("p.download")}</a></span></div>
+        <object data="${esc(pdf)}#view=FitH" type="application/pdf" aria-label="${esc(t("p.planBar", { n: name }))}">
+          <div style="padding:60px 24px;text-align:center"><p style="color:var(--muted)">${t("p.noPdf")}</p><a class="btn btn-accent" href="${esc(pdf)}" target="_blank" rel="noopener">${t("p.openPdf")} ${ARR}</a></div>
+        </object>
+      </div>
+    </div>
+  </section>` : ""}
+
+  ${gallery.length ? `<section class="section" id="gallery">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t("p.sGallery")}</p><h2 class="section-title reveal">${t("p.galT")}</h2></div><span class="reveal" style="color:var(--muted)">${pPhotos(gallery.length)}</span></div>
+      <div class="gallery">${gallery.map((src, i) => `<button type="button" class="img-reveal" style="--d:${(i % 5) * .08}s" data-i="${i}" aria-label="${esc(t("p.galBtn", { i: i + 1 }))}"><img src="${esc(src)}" alt="${esc(t("p.galAlt", { n: name, i: i + 1 }))}" loading="lazy"></button>`).join("")}</div>
+    </div>
+  </section>` : ""}
+
+  <section class="section section-sand" id="location">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t("p.sLocation")}</p><h2 class="section-title reveal">${esc(tr(loc, "label") || an)}</h2></div>
+        <a class="link-line reveal" href="https://www.google.com/maps/dir/?api=1&destination=${+loc.lat},${+loc.lng}" target="_blank" rel="noopener">${t("p.dir")} ${ARR}</a></div>
+      <div class="map-box img-reveal"><iframe title="${esc(t("p.mapTitle", { n: name }))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${+loc.lat},${+loc.lng}&z=16&hl=${LANG}&output=embed"></iframe></div>
+    </div>
+  </section>
+
+  <section class="section" id="calc">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker reveal">${t("p.sCalc")}</p><h2 class="section-title reveal">${t("p.calcT", { n: esc(name) })}</h2>
+      <p class="section-sub reveal">${plan.maxAnnual > 0 ? t("p.calcSA") : t("p.calcS")}</p></div></div>
+      <div id="calcRoot" class="reveal"></div>
+    </div>
+  </section>
+
+  <section class="section section-sand" id="contact">
+    <div class="container two-col">
+      <div><p class="kicker reveal">${t("p.sContact")}</p><h2 class="section-title reveal">${t("p.contactT", { n: esc(name) })}</h2>
+        <p class="section-sub reveal">${t("p.contactS")}</p>
+        <p class="reveal" style="margin-top:32px"><a href="tel:+2${SITE.phone}" class="link-line">${ICON.call}<span class="latin">${SITE.phoneDisplay}</span></a></p></div>
+      <div id="mainLead" class="reveal"></div>
+    </div>
+  </section>
+
+  ${related.length ? `<section class="section"><div class="container"><div class="section-head"><div><p class="kicker reveal">${t("p.relK")}</p><h2 class="section-title reveal">${t("p.relT", { a: esc(an) })}</h2></div></div><div class="grid">${related.map(projectCard).join("")}</div></div></section>` : ""}
+  `;
+
+  const calc = mountCalculator(document.getElementById("calcRoot"), p);
+  document.querySelectorAll("[data-unit]").forEach(l => l.addEventListener("click", () => calc.selectUnit(l.dataset.unit)));
+  document.getElementById("sideLead").innerHTML = `<h3 style="font-size:22px;font-weight:400;margin-bottom:8px">${t("p.sideT")}</h3><p style="color:var(--muted);margin:0 0 20px;font-size:15px">${t("p.sideS")}</p>` + LEAD_FORM(t("nav.book"), true);
+  document.getElementById("mainLead").innerHTML = LEAD_FORM(t("cta.call"), true);
+  document.querySelectorAll(".lead-form").forEach(f => bindLeadForm(f, p.id));
+
+  // معرض الصور
+  const lb = document.getElementById("lightbox"), img = document.getElementById("lbImg");
+  let cur = 0;
+  const show = i => { cur = (i + gallery.length) % gallery.length; img.src = gallery[cur]; img.alt = t("p.galAlt", { n: name, i: cur + 1 }); document.getElementById("lbCount").textContent = `${cur + 1} / ${gallery.length}`; };
+  document.querySelector(".gallery")?.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { show(+b.dataset.i); lb.showModal(); } });
+  document.getElementById("lbNext").onclick = () => show(cur + 1);
+  document.getElementById("lbPrev").onclick = () => show(cur - 1);
+  document.getElementById("lbClose").onclick = () => lb.close();
+  lb.addEventListener("keydown", e => { const fwd = IS_EN ? "ArrowRight" : "ArrowLeft", back = IS_EN ? "ArrowLeft" : "ArrowRight"; if (e.key === fwd) show(cur + 1); if (e.key === back) show(cur - 1); });
+  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+
+  // القسم النشط في شريط الأقسام
+  const links = [...document.querySelectorAll(".subnav a")];
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(l => l.classList.toggle("active", l.hash === "#" + en.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach(l => { const s = document.querySelector(l.hash); s ? io.observe(s) : l.remove(); });
+
+  // SEO
+  const url = SITE.url + "/project.html?id=" + encodeURIComponent(p.id) + (IS_EN ? "&lang=en" : "");
+  const lowP = money(Math.min(...prices)), minA = Math.min(...areasM), maxA = Math.max(...areasM);
+  setSEO({
+    title: IS_EN ? `${name} – ${an}, 6th of October | Apartments with instalments | ONE Development` : `${name} – ${an}، السادس من أكتوبر | شقق بالتقسيط | ONE Development`,
+    description: IS_EN ? `${name} in ${an}, 6th of October City: apartments from ${minA} to ${maxA} m² starting at EGP ${lowP}, with a ${plan.minDown}% down payment and instalments up to ${yearsLabel(plan.maxYears)}. ${tr(p, "summary")}`
+                       : `${name} في ${an} بمدينة السادس من أكتوبر: شقق من ${minA} إلى ${maxA} م² تبدأ من ${lowP} جنيه، بمقدم من ${plan.minDown}% وتقسيط حتى ${yearsLabel(plan.maxYears, true)}. ${tr(p, "summary")}`,
+    path: "project.html?id=" + encodeURIComponent(p.id),
+    image: gallery[0],
+    jsonld: [{
+      "@context": "https://schema.org", "@type": "ApartmentComplex", name, description: tr(p, "desc"), url, inLanguage: IS_EN ? "en" : "ar",
+      image: gallery.filter(g => !g.startsWith("data:")).map(g => g.startsWith("http") ? g : SITE.url + "/" + g),
+      address: { "@type": "PostalAddress", addressLocality: "6th of October City", addressRegion: "Giza", addressCountry: "EG", streetAddress: a.name_en || a.name },
+      geo: { "@type": "GeoCoordinates", latitude: loc.lat, longitude: loc.lng },
+      amenityFeature: (tr(p, "amenities") || []).map(x => ({ "@type": "LocationFeatureSpecification", name: x, value: true })),
+      containsPlace: p.units.map(u => ({ "@type": com ? "Place" : "Apartment", name: `${tr(u, "type")} ${u.area} m²`, floorSize: { "@type": "QuantitativeValue", value: u.area, unitCode: "MTK" }, numberOfRooms: u.rooms })),
+      offers: { "@type": "AggregateOffer", priceCurrency: "EGP", lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: p.units.length, seller: { "@type": "Organization", name: SITE.name } }
+    }, {
+      "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: t("bc.home"), item: SITE.url + "/" },
+        { "@type": "ListItem", position: 2, name: t("bc.projects"), item: SITE.url + "/projects.html" },
+        { "@type": "ListItem", position: 3, name: an, item: SITE.url + "/projects.html?area=" + a.id },
+        { "@type": "ListItem", position: 4, name, item: url }]
+    }]
+  });
+  Analytics.track("view_project", { project_id: p.id, project_name: p.name_en || p.name, area: a.name_en || a.name });
+  initParallax("#heroBg", 0.2);
+  initReveal();
+}
+if (p && typeof setDock === "function") setDock({ title: tr(p, "name"), sub: t("dock.from", { p: money(Math.min(...p.units.map(u => u.price))), c: CUR }) + " · " + t("p.down") + " " + t("p.fromPct", { x: planOf(p).minDown }).replace("From", "from"), project: p.id, wa: t("p.waText", { n: tr(p, "name"), a: tr(A(p.area), "name") || "" }) });
+if (p && typeof mountFloorPlan === "function") mountFloorPlan(document.getElementById("fpRoot"), p);
+</script>
+</body>
+</html>

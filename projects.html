@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشاريع ONE Development في السادس من أكتوبر | مشروع البوليفارد وبيت الوطن</title>
+<meta name="description" content="جميع وحدات ONE Development في مدينة السادس من أكتوبر مقسّمة حسب المشروع: مشروع البوليفارد، وبيت الوطن الأساسي، وبيت الوطن التكميلي، بين وحدات قيد الإنشاء وأخرى مُسلّمة.">
+<link rel="canonical" href="https://onedevelopment1.com/projects.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#173B3A">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="ONE Development">
+<meta property="og:title" content="مشاريع ONE Development في السادس من أكتوبر">
+<meta property="og:description" content="وحدات سكنية في مشروع البوليفارد وبيت الوطن بمدينة السادس من أكتوبر.">
+<meta property="og:url" content="https://onedevelopment1.com/projects.html">
+<meta property="og:image" content="https://onedevelopment1.com/assets/img/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500&family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Alexandria:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/themes.css">
+</head>
+<body data-page="projects">
+<script src="assets/loader.js"></script>
+<div id="site-header"></div>
+
+<main>
+  <section class="page-hero with-image on-dark">
+    <div class="bg" id="heroBg"></div>
+    <div class="container">
+      <ol class="breadcrumb" aria-label="مسار الصفحة" data-i18n-aria="bc.aria"><li><a href="index.html" data-i18n="bc.home">الرئيسية</a></li><li aria-current="page" data-i18n="bc.projects">المشاريع</li></ol>
+      <h1 id="pageTitle" class="reveal">وحداتنا في <em>6 أكتوبر</em></h1>
+      <p class="reveal" id="pageSub"></p>
+      <div class="area-meta reveal" id="areaMeta"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:48px">
+    <div class="container">
+      <div class="kind-tabs" id="kindTabs" role="tablist" aria-label="نوع المشروع" data-i18n-aria="projects.kindAria"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px">
+        <div class="chips" id="areaChips" role="group" aria-label="اختيار المشروع" data-i18n-aria="projects.areaAria"></div>
+        <label style="margin-inline-start:auto"><span class="sr-only" data-i18n="projects.statusAria">حالة الوحدة</span>
+          <select id="statusFilter" style="min-width:180px">
+            <option value="all" data-i18n="projects.allStatus">جميع الحالات</option><option value="current" data-i18n="status.current">قيد الإنشاء</option><option value="done" data-i18n="status.done">تم التسليم</option><option value="soon" data-i18n="status.soon">قريبًا</option>
+          </select></label>
+      </div>
+      <div id="groups"></div>
+    </div>
+  </section>
+
+  <section class="section section-sand">
+    <div class="container" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+      <div><h2 class="section-title reveal" data-i18n-html="projects.ctaT">لم تجد <em>ما تبحث عنه؟</em></h2><p class="section-sub reveal" data-i18n="projects.ctaS">يستطيع فريق المبيعات ترشيح الشقة المناسبة لميزانيتك.</p></div>
+      <div class="reveal" style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-dark" href="contact.html#lead"><span data-i18n="cta.call">اطلب اتصالًا</span> <svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="btn btn-ghost" href="index.html#calculator" data-i18n="cta.calc">احسب قسطك</a></div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/data.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/site.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const usedAreas = areas.filter(a => projects.some(p => p.area === a.id));
+  const state = { area: usedAreas.some(a => a.id === params.get("area")) ? params.get("area") : "all", status: ["current", "done", "soon"].includes(params.get("status")) ? params.get("status") : "all", kind: KINDS.includes(params.get("type")) ? params.get("type") : "all" };
+  if (state.area !== "all") state.kind = kindOf(areaById[state.area]);
+  const kindTabs = document.getElementById("kindTabs"), usedKinds = KINDS.filter(k => usedAreas.some(a => kindOf(a) === k));
+  if (usedKinds.length < 2) kindTabs.hidden = true;
+  const chips = document.getElementById("areaChips"), statusSel = document.getElementById("statusFilter");
+  statusSel.value = state.status;
+
+  function sync() {
+    const p = new URLSearchParams();
+    if (state.area !== "all") p.set("area", state.area);
+    else if (state.kind !== "all") p.set("type", state.kind);
+    if (state.status !== "all") p.set("status", state.status);
+    if (IS_EN) p.set("lang", "en");
+    history.replaceState(null, "", "projects.html" + (p.toString() ? "?" + p : ""));
+    const a = areaById[state.area], an = a ? tr(a, "name") : "";
+    document.getElementById("pageTitle").innerHTML = a ? t("projects.areaTitle", { a: esc(an) }) : state.kind !== "all" ? esc(t("nav." + state.kind)) : t("projects.title");
+    // صورة المشروع في رأس الصفحة
+    const bg = document.getElementById("heroBg"), img = safeImg(a ? a.image : cms("projects.hero.image")) || "assets/img/real/facade-beige.jpg";
+    if (bg.dataset.src !== img) { bg.style.opacity = 0; setTimeout(() => { bg.style.backgroundImage = `url("${img}")`; bg.style.opacity = 1; }, bg.dataset.src ? 250 : 0); bg.dataset.src = img; }
+    document.getElementById("pageSub").textContent = a ? (tr(a, "desc") || t("projects.areaDesc", { a: an })) : cms("projects.hero.sub");
+    const list = projects.filter(p => !a || p.area === a.id);
+    const low = (Math.min(...list.map(minPrice)) / 1e6).toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    document.getElementById("areaMeta").innerHTML = `<div><b>${list.length}</b><span>${IS_EN ? (list.length === 1 ? "unit" : "units") : (list.length === 1 ? "وحدة" : list.length === 2 ? "وحدتان" : "وحدات")}</span></div><div><b>${list.filter(p => p.status === "current").length}</b><span>${t("projects.underway")}</span></div><div><b>${low}</b><span>${t("projects.lowest")}</span></div>`;
+    setSEO({
+      title: IS_EN ? (a ? `${an} units – 6th of October | ONE Development` : "ONE Development projects in 6th of October | Boulevard Project & Beit El Watan")
+                   : (a ? `وحدات ${an} – السادس من أكتوبر | ONE Development` : "مشاريع ONE Development في السادس من أكتوبر | مشروع البوليفارد وبيت الوطن"),
+      description: IS_EN ? (a ? `Residential buildings by ONE Development in ${an}, 6th of October City, with flexible down payments and instalment plans.` : "All ONE Development projects in 6th of October City, organised by project: under construction and delivered.")
+                         : (a ? `عمارات سكنية من ONE Development في ${an} بمدينة السادس من أكتوبر، بمقدمات وأنظمة تقسيط مرنة.` : "جميع وحدات ONE Development في مدينة السادس من أكتوبر مقسّمة حسب المشروع، بين وحدات قيد الإنشاء وأخرى مُسلّمة."),
+      path: "projects.html" + (a ? "?area=" + a.id : "")
+    });
+  }
+  function render() {
+    const inKind = a => state.kind === "all" || kindOf(a) === state.kind;
+    kindTabs.innerHTML = ["all", ...usedKinds].map(k => `<button type="button" role="tab" data-kind="${k}" aria-selected="${state.kind === k}">${t("kind." + k)}<span>${projects.filter(p => k === "all" || kindOf(areaById[p.area]) === k).length}</span></button>`).join("");
+    chips.innerHTML = [{ id: "all" }, ...usedAreas.filter(inKind)].map(a => {
+      const n = a.id === "all" ? projects.filter(p => inKind(areaById[p.area])).length : projects.filter(p => p.area === a.id).length;
+      return `<button type="button" class="chip" data-area="${a.id}" aria-pressed="${state.area === a.id}">${esc(a.id === "all" ? t("projects.allAreas") : tr(a, "name"))}<span class="n">(${n})</span></button>`;
+    }).join("");
+    const list = projects.filter(p => inKind(areaById[p.area]) && (state.area === "all" || p.area === state.area) && (state.status === "all" || p.status === state.status));
+    const groups = usedAreas.filter(inKind).map(a => ({ a, items: list.filter(p => p.area === a.id) })).filter(g => g.items.length);
+    document.getElementById("groups").innerHTML = groups.length ? groups.map(({ a, items }) => `
+      <section class="area-group" id="area-${a.id}" aria-labelledby="h-${a.id}">
+        <div class="area-head"><h2 id="h-${a.id}">${esc(t("projects.group", { a: tr(a, "name") }))}</h2><span>${esc(tr(a, "city"))}</span><span class="count">${pProjects(items.length)}</span></div>
+        <div class="grid">${items.map((p, i) => projectCard(p, i)).join("")}</div>
+      </section>`).join("") : `<p style="padding:40px;text-align:center;color:var(--muted)">${t("projects.empty")}</p>`;
+    initReveal(); sync();
+  }
+  chips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { state.area = b.dataset.area; render(); Analytics.track("filter_area", { area: b.dataset.area }); } });
+  statusSel.addEventListener("change", () => { state.status = statusSel.value; render(); });
+  kindTabs.addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return; state.kind = b.dataset.kind; state.area = "all"; render(); Analytics.track("filter_kind", { kind: state.kind }); });
+  render();
+  const ld = document.createElement("script"); ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE.url + "/project.html?id=" + p.id + (IS_EN ? "&lang=en" : ""), name: tr(p, "name") })) });
+  document.head.appendChild(ld);
+</script>
+</body>
+</html>

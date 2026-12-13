@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم | ONE Development</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@500;600;700&family=Alexandria:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#173B3A; --brand-2:#1F4A48; --accent:#EE8448; --accent-ink:#173B3A;
+    --bg:#F4F5F3; --card:#fff; --line:#E3E6E3; --line-2:#D3D8D5; --ink:#152826; --muted:#5C6966; --soft:#F7F8F6;
+    --ok:#1F6F45; --warn:#9A6A12; --err:#A8341A; --blue:#2F5DA8;
+    --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+  h1,h2,h3{margin:0;font-weight:600;line-height:1.35}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .latin{font-family:'Inter',sans-serif;direction:ltr;unicode-bidi:isolate}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ===== Layout ===== */
+  .app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+  aside{background:var(--brand);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-family:'Inter';font-weight:700;letter-spacing:.16em;font-size:18px}
+  .brand small{display:block;font-size:10px;letter-spacing:.28em;color:var(--accent);font-weight:600}
+  .nav-group{font-size:12px;color:#9DB3B0;padding:16px 12px 6px}
+  .side-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:none;border:0;color:#D5E0DE;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:42px}
+  .side-btn svg{flex:none;opacity:.85}
+  .side-btn:hover{background:var(--brand-2);color:#fff}
+  .side-btn[aria-current="page"]{background:#fff;color:var(--brand);font-weight:600}
+  .side-btn .pill{margin-inline-start:auto;background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:12px;padding:0 8px;font-weight:600}
+  .side-foot{margin-top:auto;padding:16px 12px 4px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .side-foot a{color:#D5E0DE;text-decoration:none;display:flex;align-items:center;gap:8px}
+  .side-foot a:hover{color:#fff}
+  .side-note{color:#9DB3B0;font-size:12px;line-height:1.7;border-top:1px solid #2B5653;padding-top:12px;margin-top:6px}
+  main{padding:28px clamp(16px,3vw,40px) 120px;min-width:0}
+  .page-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+  .page-head h1{font-size:26px}
+  .page-head p{margin:6px 0 0;color:var(--muted);max-width:640px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
+    .nav-group,.side-foot{display:none}
+    .brand{width:100%;padding-bottom:8px}
+    .side-btn{width:auto}
+  }
+
+  /* ===== Components ===== */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:9px 16px;min-height:42px;cursor:pointer;font-weight:500;font-size:14px;text-decoration:none;white-space:nowrap;transition:background .2s, border-color .2s}
+  .btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{background:var(--brand-2)}
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn-ghost{background:#fff;border-color:var(--line-2)}.btn-ghost:hover{border-color:var(--brand)}
+  .btn-danger{background:#fff;border-color:#EBC3B8;color:var(--err)}.btn-danger:hover{background:#FDF3F0}
+  .btn-sm{min-height:34px;padding:5px 12px;font-size:13px;border-radius:8px}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--muted)}
+  .icon-btn:hover{border-color:var(--brand);color:var(--brand)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .card-pad{padding:20px}
+  .card h2{font-size:16px;margin-bottom:14px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .help{font-size:13px;color:var(--muted);font-weight:400;line-height:1.6}
+  .field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+  .field > .help{margin-top:-2px}
+  input[type=text],input[type=number],input[type=search],input[type=url],input:not([type]),select,textarea{padding:9px 12px;border:1px solid var(--line-2);border-radius:9px;background:#fff;min-height:42px;width:100%;font-weight:400}
+  textarea{resize:vertical;line-height:1.7}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(23,59,58,.12)}
+  input[dir=ltr],textarea[dir=ltr]{font-family:'Inter','IBM Plex Sans Arabic',sans-serif}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  .full{grid-column:1/-1}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:2px 10px;font-weight:500;white-space:nowrap}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .t-current{background:#FDF0E7;color:#9A4A17}.t-done{background:#E7F1EB;color:var(--ok)}
+  .t-new{background:#E8EEF8;color:var(--blue)}.t-contacted{background:#FBF2DF;color:var(--warn)}.t-interested{background:#E7F1EB;color:var(--ok)}.t-closed{background:#EEEFEE;color:#616766}
+  .t-sample{background:#F3EEE2;color:#6A5530}.t-sample::before{display:none}
+  .empty{padding:40px 20px;text-align:center;color:var(--muted)}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+  .toolbar input[type=search]{max-width:320px}
+  .toolbar select{width:auto;min-width:160px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--muted);font-weight:500;background:var(--soft)}
+  tbody tr:hover{background:#FAFBFA}
+  tr:last-child td{border-bottom:0}
+  .thumb{width:64px;height:44px;border-radius:8px;object-fit:cover;background:var(--soft);display:block}
+  .toast{position:fixed;bottom:24px;left:24px;z-index:200;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:420px}
+  .toast.show{opacity:1;transform:none}
+  .toast.err{background:var(--err)}
+
+  /* ===== Overview ===== */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+  .kpi{padding:18px 20px}
+  .kpi span{color:var(--muted);font-size:13px}
+  .kpi b{display:block;font-family:'Inter';font-size:30px;font-weight:600;margin:4px 0 2px}
+  .kpi small{color:var(--muted);font-size:12px}
+  .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+  .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .quick button,.quick a{display:flex;align-items:center;gap:12px;text-align:right;padding:16px;border-radius:var(--r);border:1px dashed var(--line-2);background:#fff;cursor:pointer;text-decoration:none}
+  .quick button:hover,.quick a:hover{border-color:var(--brand);border-style:solid}
+  .quick b{display:block;font-size:14px}.quick small{color:var(--muted);font-size:12px}
+  .qi{width:40px;height:40px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--brand);flex:none}
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:grid;grid-template-columns:120px 1fr 32px;gap:10px;align-items:center;font-size:13px}
+  .bar-track{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--brand);border-radius:4px}
+  .bar-row b{text-align:left;font-family:'Inter';font-weight:600}
+  .daily{display:flex;align-items:flex-end;gap:6px;height:150px}
+  .daily div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted)}
+  .daily i{display:block;width:100%;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
+  .daily b{font-size:11px;color:var(--ink);font-family:'Inter'}
+
+  /* ===== Projects list ===== */
+  .p-name{display:flex;align-items:center;gap:12px}
+  .p-name b{display:block}
+  .p-name small{color:var(--muted);font-size:12px}
+  .actions{display:flex;gap:6px;justify-content:flex-end}
+
+  /* ===== Areas ===== */
+  .area-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .area-card{overflow:hidden}
+  .area-card .img{position:relative;aspect-ratio:16/9;background:var(--soft)}
+  .area-card .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .area-card .img .badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.95);border-radius:999px;font-size:12px;padding:2px 10px}
+  .area-card .body{padding:16px;display:flex;flex-direction:column;gap:6px}
+  .area-card .body .row{margin-top:8px}
+
+  /* ===== Editor dialog ===== */
+  dialog.editor{border:0;padding:0;border-radius:16px;width:min(920px,calc(100% - 24px));max-height:92vh;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.25)}
+  dialog.editor::backdrop{background:rgba(16,30,29,.55)}
+  dialog.editor[open]{display:flex;flex-direction:column}
+  .ed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .ed-head h2{font-size:18px}
+  .ed-tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--soft)}
+  .ed-tabs button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+  .ed-tabs button[aria-selected="true"]{color:var(--brand);border-color:var(--accent);font-weight:600}
+  .ed-tabs button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--err);margin-inline-start:6px;vertical-align:middle}
+  .ed-body{padding:22px;overflow:auto;flex:1}
+  .ed-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fff}
+  .pane{display:none}.pane.on{display:block}
+  .fe-steps{margin:6px 0 14px;padding-inline-start:20px;color:var(--muted);font-size:13px;line-height:1.9}
+  .fe{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+  .fe-canvas{position:relative;background:#F3F5F4;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:260px;user-select:none;touch-action:none}
+  .fe-canvas img{display:block;width:100%;height:auto;pointer-events:none}
+  .fe-layer{position:absolute;inset:0;cursor:crosshair;outline:none}
+  .fe-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+  .fe-r{position:absolute;border:2px solid #2FA866;background:rgba(47,168,102,.18);cursor:move;border-radius:4px}
+  .fe-r.st-reserved{border-color:#E2A04A;background:rgba(226,160,74,.2)}.fe-r.st-sold{border-color:#8E9997;background:rgba(80,90,88,.25)}.fe-r.bad{border-color:#D14343;background:rgba(209,67,67,.18)}
+  .fe-r.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #173B3A;z-index:2}
+  .fe-r b{position:absolute;top:4px;inset-inline-start:4px;background:#fff;color:#173B3A;font-size:12px;padding:1px 7px;border-radius:999px;font-family:Manrope,sans-serif;pointer-events:none}
+  .fe-r i{position:absolute;width:14px;height:14px;background:#173B3A;border:2px solid #fff;border-radius:50%;bottom:-7px;right:-7px;cursor:nwse-resize}
+  .fe-draw{position:absolute;border:2px dashed #173B3A;background:rgba(23,59,58,.12);pointer-events:none}
+  .fe-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;margin-bottom:12px}
+  .fe-list{display:flex;flex-wrap:wrap;gap:6px}
+  .fe-list button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;font-family:Manrope,sans-serif}
+  .fe-list button.on{background:#173B3A;color:#fff;border-color:#173B3A}
+  @media (max-width:820px){.fe{grid-template-columns:1fr}}
+  .bi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (max-width:640px){.bi{grid-template-columns:1fr}}
+  .lang-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:500}
+  .lang-lbl .lg{font-family:'Inter';font-size:11px;letter-spacing:.06em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+  .units-table input{min-height:38px;padding:6px 10px}
+  .units-table td{padding:6px}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .gal-item{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+  .gal-item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+  .gal-item .cover{position:absolute;top:6px;right:6px;background:var(--accent);color:var(--accent-ink);font-size:11px;border-radius:999px;padding:1px 8px;font-weight:600}
+  .gal-item .ga{display:flex;justify-content:space-between;padding:6px}
+  .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--line-2);border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:13px;background:#fff;transition:border-color .2s, background .2s;min-height:110px}
+  .dropzone:hover,.dropzone.over{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+  .dropzone input{display:none}
+  .range-row{display:flex;align-items:center;gap:12px}
+  .range-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .range-row output{font-family:'Inter';font-weight:600;min-width:44px}
+  .example{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
+  .example b{font-family:'Inter'}
+
+  /* ===== CMS ===== */
+  .cms{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+  @media (max-width:1000px){.cms{grid-template-columns:1fr}}
+  .cms-pages{position:sticky;top:20px;padding:8px}
+  .cms-pages button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;border:0;background:none;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px}
+  .cms-pages button:hover{background:var(--soft)}
+  .cms-pages button[aria-current="true"]{background:var(--brand);color:#fff}
+  .cms-pages .cnt{font-size:11px;border-radius:999px;padding:0 7px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .cms-pages .preview{display:flex;gap:6px;padding:12px 6px 4px;border-top:1px solid var(--line);margin-top:8px}
+  .cms-section{margin-bottom:16px}
+  .cms-section > header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+  .cms-section > header h3{font-size:15px}
+  .cms-field{padding:16px 20px;border-bottom:1px solid var(--line)}
+  .cms-field:last-child{border-bottom:0}
+  .cms-field.changed{background:#FFFBF7;box-shadow:inset -3px 0 0 var(--accent)}
+  .cms-field .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .cms-field .lbl b{font-size:14px;font-weight:600}
+  .cms-field .lbl .mod{font-size:12px;color:#9A4A17;font-weight:500}
+  .count{font-size:11px;color:var(--muted);text-align:left;font-family:'Inter'}
+  .img-edit{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:640px){.img-edit{grid-template-columns:1fr}}
+  .img-edit .prev{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+  .img-edit .prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .savebar{position:fixed;bottom:20px;left:50%;transform:translate(-50%,120%);z-index:150;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1);width:min(640px,calc(100% - 32px))}
+  .savebar.show{transform:translate(-50%,0)}
+  .savebar span{flex:1;font-size:14px}
+  .savebar .btn-ghost{background:transparent;color:#fff;border-color:#4B5E5C}
+  .search-wrap{position:relative;max-width:360px;flex:1}
+  .search-wrap svg{position:absolute;top:50%;right:12px;transform:translateY(-50%);color:var(--muted)}
+  .search-wrap input{padding-right:38px}
+  .terms input{width:90px}
+
+  /* =================== v2: هوية متسقة مع الموقع وتجربة أوضح =================== */
+  :root{--brand:#173B3A;--brand-2:#21504D;--accent:#DC9A2A;--accent-ink:#fff;--bg:#F2F3F0;--line:#E6E8E4;--line-2:#D7DBD6;--soft:#F6F7F4;--r:16px;--sh:0 1px 2px rgba(16,48,46,.04),0 8px 24px rgba(16,48,46,.05)}
+  h1,h2,.brand,.kpi b{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
+  h1{font-weight:700}
+  .card{border-color:transparent;box-shadow:var(--sh)}
+  .btn{border-radius:999px;font-weight:600}
+  .btn-sm{border-radius:999px}
+  .btn-primary{background:var(--brand)}
+  .btn-accent,.btn-gold{background:var(--accent);color:#fff}.btn-gold:hover{background:#C98A1F}
+  input[type=text],input[type=number],input[type=search],input[type=url],input:not([type]),select,textarea{border-radius:12px;border-color:var(--line-2)}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(220,154,42,.18)}
+  :focus-visible{outline-color:var(--accent)}
+  aside{background:linear-gradient(180deg,#173B3A,#12302F);padding:20px 14px}
+  .brand svg rect:last-child{fill:var(--accent)}
+  .side-btn{position:relative;transition:background .2s,color .2s}
+  .side-btn[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff}
+  .side-btn[aria-current="page"]::before{content:"";position:absolute;inset-inline-start:-14px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+  .side-btn .pill{background:var(--accent);color:#fff}
+  .side-btn .pill.soft{background:rgba(255,255,255,.12);color:#CFE0DC;font-weight:500}
+  main{padding-top:0}
+  .topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:14px 0;margin-bottom:18px;background:linear-gradient(var(--bg) 75%,rgba(242,243,240,0))}
+  .crumb{font-size:13px;color:var(--muted);white-space:nowrap}
+  .crumb b{color:var(--ink);font-weight:600}
+  .gsearch{position:relative;flex:1;max-width:520px;margin-inline-start:auto}
+  .gsearch input{padding-inline-start:40px;background:#fff;border-color:transparent;box-shadow:var(--sh)}
+  .gsearch > svg{position:absolute;top:50%;inset-inline-start:14px;transform:translateY(-50%);color:var(--muted)}
+  .gsearch kbd{position:absolute;top:50%;inset-inline-end:12px;transform:translateY(-50%);font-family:Inter;font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:6px;padding:0 6px;background:var(--soft)}
+  .gres{position:absolute;top:calc(100% + 8px);inset-inline:0;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(16,48,46,.18);padding:8px;max-height:420px;overflow:auto;z-index:80}
+  .gres h4{margin:8px 10px 4px;font-size:11px;color:var(--muted);font-weight:600}
+  .gres button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer}
+  .gres button:hover,.gres button.on{background:var(--soft)}
+  .gres img{width:40px;height:30px;border-radius:6px;object-fit:cover;flex:none;background:var(--soft)}
+  .gres small{color:var(--muted);font-size:12px;display:block}
+  .gres .none{padding:16px;color:var(--muted);text-align:center;font-size:14px}
+  .menu-btn{display:none}
+  .page-head h1{font-size:28px}
+  .kpi{position:relative;padding:20px 22px}
+  .kpi .ki{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand)}
+  .kpi .ki svg{width:20px;height:20px}
+  .kpi b{font-size:32px;font-weight:700}
+  .quick button,.quick a{border:0;box-shadow:var(--sh);border-radius:16px;transition:transform .2s,box-shadow .2s}
+  .quick button:hover,.quick a:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,48,46,.1)}
+  .qi{background:#FBF1DF;color:var(--accent);font-size:18px}
+  .bar-fill{background:var(--brand)}
+  .tag{font-weight:600}
+  .t-current{background:#FBEFD9;color:#8A5A0E}.t-done{background:#E3F2E9;color:var(--ok)}.t-soon{background:#E6EFFA;color:#2F5DA8}
+  .t-res{background:#EEF2F1;color:var(--brand)}.t-com{background:#FBEFD9;color:#8A5A0E}.t-res::before,.t-com::before{display:none}
+  table th{background:#FAFBF9}
+  .table-wrap.card{overflow:hidden}
+  tbody tr.clickable{cursor:pointer}
+  .st-sel{min-height:32px !important;padding:2px 30px 2px 10px !important;border-radius:999px !important;font-size:12px;font-weight:600;width:auto !important;border:0 !important}
+  .st-sel.s-current{background:#FBEFD9;color:#8A5A0E}.st-sel.s-done{background:#E3F2E9;color:#1F6F45}.st-sel.s-soon{background:#E6EFFA;color:#2F5DA8}
+  .seg{display:inline-flex;gap:4px;padding:4px;background:#fff;border-radius:999px;box-shadow:var(--sh)}
+  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+  .seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+  .seg button span{font-family:Inter;font-size:11px;opacity:.75}
+  .ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .ucard{overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .ucard:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(16,48,46,.12)}
+  .ucard .im{position:relative;aspect-ratio:16/10;background:var(--soft)}
+  .ucard .im img{width:100%;height:100%;object-fit:cover;display:block}
+  .ucard .im .tag{position:absolute;top:10px;inset-inline-start:10px}
+  .ucard .im .tag + .tag{inset-inline-start:auto;inset-inline-end:10px}
+  .ucard .bd{padding:14px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .ucard .bd b{font-size:15px}
+  .ucard .ft{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
+  .inv-row{display:grid;grid-template-columns:140px 1fr 70px;gap:12px;align-items:center;font-size:13px;padding:6px 0}
+  .inv-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft)}
+  .inv-bar i{display:block;height:100%}
+  .inv-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .inv-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+  .donut{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .donut div{width:88px;height:88px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut b{font-family:Alexandria;font-size:24px}.donut small{font-size:11px;color:var(--muted)}
+  .todo{display:flex;flex-direction:column;gap:8px}
+  .todo button{display:flex;align-items:center;gap:12px;text-align:right;border:0;background:var(--soft);border-radius:12px;padding:12px 14px;cursor:pointer;font-size:14px}
+  .todo button:hover{background:#EEF0EC}
+  .todo i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;font-weight:700}
+  .todo .w i{background:#FBEFD9;color:#8A5A0E}.todo .n i{background:#E6EFFA;color:#2F5DA8}.todo .ok i{background:#E3F2E9;color:#1F6F45}
+  .todo small{display:block;color:var(--muted);font-size:12px}
+  dialog.editor{border-radius:22px}
+  .ed-head{gap:14px}
+  .ed-head .ed-id{display:flex;align-items:center;gap:12px;min-width:0}
+  .ed-head .ed-id img{width:52px;height:40px;border-radius:10px;object-fit:cover;background:var(--soft)}
+  .ed-head .ed-id small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  .ed-tabs{background:#fff;padding:0 12px}
+  .ed-tabs button{border-bottom-width:3px}
+  .ed-tabs button .ok,.ed-tabs button .bad{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-start:6px;vertical-align:middle}
+  .ed-tabs button .ok{background:#2FA866}.ed-tabs button .bad{background:var(--accent)}
+  .ed-foot .kbd{font-family:Inter;font-size:11px;color:var(--muted)}
+  .toast{border-radius:999px;padding:12px 22px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+  .area-card .img .badge{inset-inline-start:10px;right:auto}
+  .area-card .kind{position:absolute;top:10px;inset-inline-end:10px}
+  .overlay{display:none}
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:fixed;inset-block:0;inset-inline-start:0;width:280px;z-index:120;flex-direction:column;flex-wrap:nowrap;height:100vh;transform:translateX(105%);transition:transform .3s}
+    [dir="rtl"] aside{transform:translateX(105%)}
+    aside{visibility:hidden;transition:transform .3s,visibility .3s}
+    aside.open{transform:none;visibility:visible}
+    .inv-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px}
+    .panels .row[style*="nowrap"]{flex-wrap:wrap !important;justify-content:center}
+    .panels{grid-template-columns:1fr}
+    .topbar{gap:8px}
+    .page-head h1{font-size:24px}
+    .quick,.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .quick button,.quick a{flex-direction:column;align-items:flex-start;padding:12px;gap:8px}
+    .quick small{display:none}
+    .kpi{padding:14px}.kpi b{font-size:24px}.kpi .ki{width:32px;height:32px;top:12px;inset-inline-end:12px}.kpi small{font-size:11px}
+    .nav-group,.side-foot{display:flex}
+    .nav-group{display:block}
+    .side-btn{width:100%}
+    .menu-btn{display:inline-flex}
+    .overlay.show{display:block;position:fixed;inset:0;background:rgba(16,30,29,.45);z-index:110}
+    .crumb{display:none}
+    .gsearch kbd{display:none}
+    .topbar .btn-ghost{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="القائمة" id="side">
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><rect x="14" y="16" width="36" height="7" fill="#173B3A"/><rect x="14" y="28.5" width="36" height="7" fill="#173B3A"/><rect x="14" y="41" width="36" height="7" fill="#EE8448"/></svg><div>ONE<small>لوحة التحكم</small></div></div>
+    <button class="side-btn" data-view="overview" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>نظرة عامة</button>
+    <div class="nav-group">المبيعات</div>
+    <button class="side-btn" data-view="leads"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg>طلبات العملاء <span class="pill" id="newPill" hidden></span></button>
+    <div class="nav-group">الوحدات</div>
+    <button class="side-btn" data-view="projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V8l6-4v17M10 21V3l10 5v13M2 21h20"/></svg>الوحدات <span class="pill soft" id="cntUnits"></span></button>
+    <button class="side-btn" data-view="areas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>المشاريع <span class="pill soft" id="cntAreas"></span></button>
+    <button class="side-btn" data-view="terms"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>شروط التقسيط</button>
+    <div class="nav-group">الموقع</div>
+    <button class="side-btn" data-view="content"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>محتوى الموقع</button>
+    <button class="side-btn" data-view="analytics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>التحليلات</button>
+    <button class="side-btn" data-view="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
+    <div class="side-foot">
+      <a href="index.html" target="_blank">↗ فتح الموقع (العربية)</a>
+      <a href="index.html?lang=en" target="_blank">↗ فتح الموقع (English)</a>
+      <div class="side-note">نسخة تجريبية: تُحفظ البيانات في هذا المتصفح فقط.</div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+  <main>
+    <div class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة" aria-controls="side" aria-expanded="false">☰</button>
+      <div class="crumb">لوحة التحكم / <b id="crumb">نظرة عامة</b></div>
+      <div class="gsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="gSearch" placeholder="ابحث عن وحدة أو مشروع أو عميل…" autocomplete="off" aria-label="بحث شامل" aria-controls="gRes"><kbd>/</kbd>
+        <div class="gres" id="gRes" hidden role="listbox"></div></div>
+      <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">↗ عرض الموقع</a>
+      <button class="btn btn-gold btn-sm" type="button" data-action="new-project">＋ وحدة جديدة</button>
+    </div>
+    <!-- ================= نظرة عامة ================= -->
+    <section data-section="overview">
+      <div class="page-head"><div><h1>مرحبًا 👋</h1><p id="todayLabel"></p></div></div>
+      <div class="quick">
+        <button type="button" data-action="new-project"><span class="qi">＋</span><span><b>إضافة وحدة</b><small>وحدة جديدة بكل بياناته</small></span></button>
+        <button type="button" data-goto="content"><span class="qi">✎</span><span><b>تعديل نصوص الموقع</b><small>العربية والإنجليزية</small></span></button>
+        <button type="button" data-goto="leads"><span class="qi">☏</span><span><b>متابعة الطلبات</b><small id="qLeads">—</small></span></button>
+        <a href="index.html" target="_blank"><span class="qi">↗</span><span><b>عرض الموقع</b><small>في نافذة جديدة</small></span></a>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><i class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V8l6-4v17M10 21V3l10 5v13M2 21h20"/></svg></i><span>الوحدات</span><b id="kProjects">0</b><small id="kProjectsSub"></small></div>
+        <div class="card kpi"><i class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg></i><span>طلبات العملاء</span><b id="kLeads">0</b><small id="kLeadsSub"></small></div>
+        <div class="card kpi"><i class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span>طلبات تنتظر التواصل</span><b id="kNew">0</b><small>بحالة «جديد»</small></div>
+        <div class="card kpi"><i class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span>مشاهدات الموقع</span><b id="kViews">0</b><small>من هذا المتصفح</small></div>
+      </div>
+      <div class="panels" style="margin-bottom:14px">
+        <div class="card card-pad"><h2>مهام مقترحة</h2><div class="todo" id="todo"></div></div>
+        <div class="card card-pad"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2>مخزون الشقق</h2><span class="muted small" id="invTotal"></span></div>
+          <div class="row" style="gap:20px;align-items:center;flex-wrap:nowrap"><div class="donut" id="invDonut"><div><b id="invAvail">0</b><small>متاحة</small></div></div>
+          <div style="flex:1;min-width:0"><div class="inv-legend"><span style="--c:#2FA866">متاحة</span><span style="--c:#E2A04A">محجوزة</span><span style="--c:#9AA5A3">مباعة</span></div><div id="invRows"></div></div></div></div>
+      </div>
+      <div class="panels">
+        <div class="card card-pad"><h2>الطلبات حسب الوحدة</h2><div class="bars" id="barsProject"></div></div>
+        <div class="card card-pad"><h2>حالة الطلبات</h2><div class="bars" id="barsStatus"></div></div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between;padding:16px 20px 0"><h2 style="margin:0;font-size:16px">أحدث الطلبات</h2><button class="btn btn-ghost btn-sm" data-goto="leads">عرض الكل</button></div>
+          <div class="table-wrap" id="recentLeads"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= الطلبات ================= -->
+    <section data-section="leads" hidden>
+      <div class="page-head">
+        <div><h1>طلبات العملاء</h1><p>الطلبات الواردة من نماذج «اطلب اتصالًا» و«احجز معاينة» في الموقع. غيّر حالة كل طلب أثناء المتابعة.</p></div>
+        <div class="row"><button class="btn btn-ghost" id="seedBtn">إضافة طلبات تجريبية</button><button class="btn btn-primary" id="exportBtn">تصدير Excel (CSV)</button></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="leadSearch" placeholder="ابحث بالاسم أو رقم الهاتف"></div>
+        <select id="leadProjectFilter" aria-label="الوحدة"></select>
+        <select id="leadStatusFilter" aria-label="الحالة"></select>
+      </div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>الوحدة</th><th>الرسالة</th><th>اللغة</th><th>الحالة</th><th></th></tr></thead>
+        <tbody id="leadsBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ================= الوحدات ================= -->
+    <section data-section="projects" hidden>
+      <div class="page-head">
+        <div><h1>الوحدات</h1><p>كل ما يظهر في صفحات الوحدات بالموقع: البيانات، والوحدات، والصور، والمخطط، والموقع على الخريطة، بالعربية والإنجليزية.</p></div>
+        <button class="btn btn-primary" data-action="new-project">＋ إضافة وحدة</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="projectSearch" placeholder="ابحث باسم الوحدة"></div>
+        <select id="projectAreaFilter" aria-label="المشروع"></select>
+        <select id="projectStatusFilter" aria-label="الحالة"><option value="all">جميع الحالات</option><option value="current">قيد الإنشاء</option><option value="done">تم التسليم</option><option value="soon">قريبًا</option></select>
+        <div class="seg" id="unitKind" role="group" aria-label="النوع"></div>
+        <div class="seg" id="unitView" role="group" aria-label="طريقة العرض" style="margin-inline-start:auto"><button type="button" data-v="table" aria-pressed="true">☰ جدول</button><button type="button" data-v="cards" aria-pressed="false">▦ كروت</button></div>
+      </div>
+      <div class="ucards" id="unitCards" hidden></div>
+      <div class="card table-wrap" id="unitTable"><table>
+        <thead><tr><th>الوحدة</th><th>المشروع</th><th>الحالة</th><th>المرحلة</th><th>يبدأ من</th><th>التقسيط</th><th>الطلبات</th><th></th></tr></thead>
+        <tbody id="projectsBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ================= المشاريع ================= -->
+    <section data-section="areas" hidden>
+      <div class="page-head">
+        <div><h1>المشاريع</h1><p>كل مشروع يظهر قسمًا مستقلًا في صفحة الوحدات، وصورته تظهر في رأس صفحته. المشاريع التي لا تضم وحدات لا تظهر في الموقع.</p></div>
+        <button class="btn btn-primary" id="addAreaBtn">＋ إضافة مشروع</button>
+      </div>
+      <div class="toolbar"><div class="seg" id="areaKind" role="group" aria-label="النوع"></div></div>
+      <div class="area-cards" id="areaCards"></div>
+    </section>
+
+    <!-- ================= شروط التقسيط ================= -->
+    <section data-section="terms" hidden>
+      <div class="page-head">
+        <div><h1>شروط التقسيط</h1><p>لكل وحدة شروطها الخاصة، وتلتزم بها حاسبة الأقساط في الموقع. إذا كانت نسبة الدفعات السنوية 0 يختفي خيار الدفعة السنوية من الحاسبة.</p></div>
+        <button class="btn btn-primary" id="saveTerms">حفظ التعديلات</button>
+      </div>
+      <div class="card table-wrap"><table class="terms">
+        <thead><tr><th>الوحدة</th><th>أقل مقدم %</th><th>أقصى مدة (سنوات)</th><th>أقصى دفعات سنوية %</th><th>مثال: أقل شقة سعرًا بأقل مقدم وأطول مدة</th></tr></thead>
+        <tbody id="termsBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ================= محتوى الموقع ================= -->
+    <section data-section="content" hidden>
+      <div class="page-head">
+        <div><h1>محتوى الموقع</h1><p>عدّل نصوص الموقع وصوره. لكل نص خانتان: العربية والإنجليزية. الحقول المعدّلة تظهر بلون مميز، ويمكنك استعادة النص الأصلي لأي حقل.</p></div>
+        <div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cmsSearch" placeholder="ابحث في النصوص…"></div>
+      </div>
+      <div class="cms">
+        <nav class="card cms-pages" id="cmsPages" aria-label="صفحات الموقع"></nav>
+        <div id="cmsBody"></div>
+      </div>
+      <div class="savebar" id="saveBar" role="status"><span id="saveBarText">لديك تعديلات غير محفوظة</span><button class="btn btn-ghost btn-sm" id="discardCms">تجاهل</button><button class="btn btn-accent btn-sm" id="saveCms">حفظ التعديلات</button></div>
+    </section>
+
+    <!-- ================= التحليلات ================= -->
+    <section data-section="analytics" hidden>
+      <div class="page-head">
+        <div><h1>التحليلات</h1><p>أرقام تقريبية من زيارات هذا المتصفح. الأرقام الكاملة لكل الزوار في Google Analytics (اربطه من الإعدادات).</p></div>
+        <a class="btn btn-ghost" href="https://analytics.google.com/" target="_blank" rel="noopener">↗ فتح Google Analytics</a>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><span>مشاهدات الصفحات</span><b id="aViews">0</b><small>جميع الصفحات</small></div>
+        <div class="card kpi"><span>مشاهدات الوحدات</span><b id="aPViews">0</b><small id="aTopP"></small></div>
+        <div class="card kpi"><span>طلبات من النماذج</span><b id="aLeads">0</b><small id="aConv"></small></div>
+        <div class="card kpi"><span>ضغطات واتساب والاتصال</span><b id="aContact">0</b><small id="aContactSub"></small></div>
+      </div>
+      <div class="panels">
+        <div class="card card-pad" style="grid-column:1/-1"><h2>المشاهدات خلال آخر 14 يومًا</h2><div class="daily" id="aDaily"></div></div>
+        <div class="card card-pad"><h2>أكثر الوحدات مشاهدة</h2><div class="bars" id="aProjects"></div></div>
+        <div class="card card-pad"><h2>تفاعل الزوار</h2><div class="bars" id="aEvents"></div></div>
+        <div class="card card-pad"><h2>الصفحات</h2><div class="bars" id="aPages"></div></div>
+        <div class="card card-pad"><h2>مصادر الزيارات</h2><div class="bars" id="aSources"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= الإعدادات ================= -->
+    <section data-section="settings" hidden>
+      <div class="page-head"><div><h1>الإعدادات</h1><p>ربط Google Analytics، والنسخ الاحتياطي، واستعادة البيانات.</p></div></div>
+      <div class="panels">
+        <div class="card card-pad">
+          <h2>Google Analytics 4</h2>
+          <form id="gaForm" class="field">
+            <label for="gaId">معرّف القياس (Measurement ID)</label>
+            <div class="row"><input id="gaId" name="gaId" placeholder="G-XXXXXXXXXX" dir="ltr" style="flex:1"><button class="btn btn-primary">حفظ</button></div>
+            <span class="help">من Google Analytics: Admin ← Data streams ← Web، ثم انسخ المعرّف. يطلب الموقع موافقة الزائر قبل تحميل Google Analytics.</span>
+            <span id="gaState" class="small"></span>
+          </form>
+        </div>
+        <div class="card card-pad">
+          <h2>تصميم الموقع</h2>
+          <p class="help" style="margin-top:0">اختر التصميم الذي يظهر للزوار.</p>
+          <div class="row" id="themePick">
+            <label class="btn btn-ghost"><input type="radio" name="theme" value="a" style="width:auto;min-height:0"> اللافتات (أبيض وأخضر)</label>
+            <label class="btn btn-ghost"><input type="radio" name="theme" value="b" style="width:auto;min-height:0"> الفخامة الليلية</label>
+            <label class="btn btn-ghost"><input type="radio" name="theme" value="c" style="width:auto;min-height:0"> العصري الناعم</label>
+            <label class="btn btn-ghost"><input type="radio" name="theme" value="d" style="width:auto;min-height:0"> الذهبي الجريء</label>
+          </div>
+          <div class="row" style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="index.html?theme=a" target="_blank">معاينة A</a><a class="btn btn-ghost btn-sm" href="index.html?theme=b" target="_blank">معاينة B</a><a class="btn btn-ghost btn-sm" href="index.html?theme=c" target="_blank">معاينة C</a><a class="btn btn-ghost btn-sm" href="index.html?theme=d" target="_blank">معاينة D</a></div>
+        </div>
+        <div class="card card-pad">
+          <h2>النسخ الاحتياطي</h2>
+          <p class="help" style="margin-top:0">نزّل نسخة من كل البيانات (الوحدات والمشاريع والمحتوى والطلبات)، أو استعد نسخة سابقة.</p>
+          <div class="row"><button class="btn btn-ghost" id="backupBtn">⬇ تنزيل نسخة احتياطية</button><label class="btn btn-ghost">⬆ استعادة نسخة<input type="file" accept="application/json" id="restoreIn" hidden></label></div>
+        </div>
+        <div class="card card-pad">
+          <h2>استعادة البيانات الأصلية</h2>
+          <p class="help" style="margin-top:0">يعيد الوحدات والمشاريع والنصوص إلى البيانات الأصلية، ويحذف جميع الطلبات والإحصائيات من هذا المتصفح.</p>
+          <button class="btn btn-danger" id="resetBtn">استعادة البيانات الأصلية</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= محرر الوحدة ================= -->
+<dialog class="editor" id="projectDialog" aria-labelledby="pdTitle">
+  <form id="projectForm" method="dialog" novalidate style="display:contents">
+    <div class="ed-head"><div class="ed-id"><img id="pdThumb" alt=""><div><h2 id="pdTitle">وحدة جديدة</h2><small id="pdSub"></small></div></div><div class="row"><a class="btn btn-ghost btn-sm" id="pdView" target="_blank" hidden>عرض في الموقع ↗</a><button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button></div></div>
+    <div class="ed-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="basic" aria-selected="true">البيانات الأساسية</button>
+      <button type="button" role="tab" data-tab="desc">الوصف</button>
+      <button type="button" role="tab" data-tab="units">الشقق والأسعار</button>
+      <button type="button" role="tab" data-tab="plan">التقسيط</button>
+      <button type="button" role="tab" data-tab="inv">الشقق على المخطط</button>
+      <button type="button" role="tab" data-tab="fac">الواجهة التفاعلية</button>
+      <button type="button" role="tab" data-tab="media">الصور والمخطط</button>
+      <button type="button" role="tab" data-tab="loc">الموقع</button>
+    </div>
+    <div class="ed-body">
+      <div class="pane on" data-pane="basic">
+        <div class="grid2">
+          <div class="field full"><div class="lang-lbl">اسم الوحدة <span class="muted small">مطلوب</span></div>
+            <div class="bi"><div><div class="lang-lbl"><span>العربية</span><span class="lg">AR</span></div><input name="name" required placeholder="مثال: عمارة 1200"></div>
+            <div><div class="lang-lbl"><span>English</span><span class="lg">EN</span></div><input name="name_en" dir="ltr" placeholder="e.g. Building 1200"></div></div></div>
+          <label class="field">المشروع<select name="area" id="formArea"></select></label>
+          <label class="field">الحالة<select name="status"><option value="current">قيد الإنشاء</option><option value="done">تم التسليم</option><option value="soon">قريبًا</option></select></label>
+          <div class="field full">المرحلة الحالية
+            <div class="bi"><input name="stage" placeholder="مثال: بدء أعمال الواجهات"><input name="stage_en" dir="ltr" placeholder="e.g. Façade works started"></div></div>
+          <div class="field full">نسبة الإنجاز
+            <div class="range-row"><input type="range" name="progress" min="0" max="100" step="5"><output id="progOut">0%</output></div></div>
+          <div class="field">النوع<div class="bi"><input name="type" placeholder="سكني"><input name="type_en" dir="ltr" placeholder="Residential"></div></div>
+          <div class="field">موعد الاستلام<div class="bi"><input name="delivery" placeholder="2027"><input name="delivery_en" dir="ltr" placeholder="2027"></div></div>
+          <div class="field full">عدد الأدوار<div class="bi"><input name="floors" placeholder="أرضي + 5 أدوار"><input name="floors_en" dir="ltr" placeholder="Ground + 5 floors"></div></div>
+          <label class="field full" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="featured" style="width:18px;height:18px;min-height:0"> وحدة مميزة (يظهر في الصفحة الرئيسية — وحدة واحدة فقط)</label>
+        </div>
+      </div>
+      <div class="pane" data-pane="desc">
+        <div class="field">وصف مختصر <span class="help">يظهر تحت اسم الوحدة وفي نتائج البحث (حتى 160 حرفًا).</span>
+          <div class="bi"><div><textarea name="summary" rows="3" maxlength="160" data-count></textarea><div class="count"></div></div><div><textarea name="summary_en" rows="3" maxlength="160" dir="ltr" data-count></textarea><div class="count"></div></div></div></div>
+        <div class="field" style="margin-top:16px">الوصف الكامل
+          <div class="bi"><textarea name="desc" rows="6"></textarea><textarea name="desc_en" rows="6" dir="ltr"></textarea></div></div>
+        <div class="field" style="margin-top:16px">المميزات <span class="help">ميزة واحدة في كل سطر.</span>
+          <div class="bi"><textarea name="amenities" rows="6"></textarea><textarea name="amenities_en" rows="6" dir="ltr"></textarea></div></div>
+      </div>
+      <div class="pane" data-pane="units">
+        <p class="help" style="margin-top:0">الشقق المتاحة في الوحدة. تظهر في جدول الأسعار وفي حاسبة الأقساط.</p>
+        <div class="card table-wrap"><table class="units-table">
+          <thead><tr><th>النوع (عربي)</th><th>Type (EN)</th><th>المساحة م²</th><th id="thRooms">الغرف</th><th>السعر (ج.م)</th><th></th></tr></thead>
+          <tbody id="unitsBody"></tbody>
+        </table></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addUnit" style="margin-top:10px">＋ إضافة شقة</button>
+      </div>
+      <div class="pane" data-pane="plan">
+        <div class="grid3">
+          <label class="field">أقل مقدم %<input type="number" name="minDown" min="0" max="90" step="5"></label>
+          <label class="field">أقصى مدة تقسيط (سنوات)<input type="number" name="maxYears" min="1" max="15"></label>
+          <label class="field">أقصى دفعات سنوية %<input type="number" name="maxAnnual" min="0" max="50" step="5"><span class="help">0 = بدون دفعات سنوية</span></label>
+        </div>
+        <div class="example" id="planExample" style="margin-top:16px"></div>
+      </div>
+      <div class="pane" data-pane="inv">
+        <label class="field" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="planOn" style="width:18px;height:18px;min-height:0"> عرض المخطط التفاعلي في صفحة الوحدة</label>
+        <p class="help">المسقط المستخدم: «المسقط الأفقي للدور المتكرر» من ملف قطعة 473 (شقتان في كل دور، 105 م² تقريبًا لكل شقة). غيّر حالة كل شقة وسعرها، وستظهر فورًا على المخطط في الموقع.</p>
+        <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">
+          <span class="muted small" id="invSum"></span>
+          <span style="flex:1"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="invRegen" title="يعيد بناء القائمة حسب عدد الأدوار وأسعار الشقق">↻ إعادة التوليد من عدد الأدوار</button>
+        </div>
+        <div class="card table-wrap"><table class="units-table">
+          <thead><tr><th>الشقة</th><th>الدور</th><th>الجهة</th><th>الحالة</th><th>السعر (ج.م)</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table></div>
+      </div>
+      <div class="pane" data-pane="fac">
+        <label class="field" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="facadeOn" style="width:18px;height:18px;min-height:0"> عرض الواجهة التفاعلية في صفحة الوحدة</label>
+        <ol class="fe-steps"><li><b>ارفع صورة الواجهة</b> (JPG أو PNG أو WebP).</li><li><b>اسحب بالماوس مربعًا فوق كل شقة</b>، ثم اختر رقمها من القائمة.</li><li>لو الأدوار متشابهة: حدد شقق دور واحد ثم اضغط <b>«كرّر على باقي الأدوار»</b>.</li><li>اضغط <b>«حفظ الوحدة»</b>.</li></ol>
+        <div class="grid2" style="margin-bottom:14px">
+          <label class="dropzone" id="feDrop" style="min-height:84px">⬆ <b>ارفع صورة الواجهة</b><span>اسحبها هنا أو اضغط للاختيار</span><input type="file" accept="image/png,image/jpeg,image/webp" id="feFile"></label>
+          <div class="field">أو رابط صورة<div class="row"><input id="feUrl" dir="ltr" placeholder="https://… أو assets/img/…" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" id="feUrlBtn">استخدم</button></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="feSample" style="align-self:flex-start;margin-top:6px">تحميل مثال الواجهة التجريبي</button>
+            <span class="help" id="feHint"></span></div>
+        </div>
+        <div class="fe">
+          <div class="fe-canvas" id="feCanvas"><img id="feImg" alt="" hidden><div class="fe-layer" id="feLayer" tabindex="0" aria-label="منطقة تحديد الشقق: اسحب لرسم مربع"></div><div class="fe-empty" id="feEmpty">ارفع صورة الواجهة لتبدأ</div></div>
+          <div class="fe-side">
+            <div class="fe-box" id="feSel"></div>
+            <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm" id="feRepeat">⇅ كرّر على باقي الأدوار</button><button type="button" class="btn btn-ghost btn-sm" id="feClear">مسح كل المربعات</button></div>
+            <div><div class="muted small" style="margin:12px 0 6px">الشقق المحددة <span id="feCount"></span></div><div class="fe-list" id="feList"></div></div>
+            <p class="help" id="feMissing"></p>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="media">
+        <div class="field">صور الوحدة <span class="help">الصورة الأولى هي الغلاف. يمكنك تغيير الترتيب بالأسهم.</span></div>
+        <div class="gal" id="galList" style="margin-top:8px"></div>
+        <div class="grid2" style="margin-top:12px">
+          <label class="dropzone" id="galDrop">⬆ <b>ارفع صورًا</b><span>اسحب الصور هنا أو اضغط للاختيار</span><input type="file" accept="image/*" multiple id="galFiles"></label>
+          <div class="field">أو أضف رابط صورة<div class="row"><input id="galUrl" dir="ltr" placeholder="https://… أو assets/img/…" style="flex:1"><button type="button" class="btn btn-ghost" id="galAddUrl">إضافة</button></div></div>
+        </div>
+        <label class="field" style="margin-top:20px">ملف المخطط (PDF)<input name="pdf" dir="ltr" placeholder="assets/pdf/project-layout.pdf"><span class="help">ارفع الملف على الاستضافة ثم ضع رابطه هنا.</span></label>
+      </div>
+      <div class="pane" data-pane="loc">
+        <div class="grid2">
+          <label class="field">خط العرض (Latitude)<input name="lat" dir="ltr" inputmode="decimal"></label>
+          <label class="field">خط الطول (Longitude)<input name="lng" dir="ltr" inputmode="decimal"></label>
+          <div class="field full">اسم الموقع<div class="bi"><input name="locLabel" placeholder="البوليفارد، 6 أكتوبر"><input name="locLabel_en" dir="ltr" placeholder="Boulevard District, 6th of October"></div></div>
+        </div>
+        <p class="help">للحصول على الإحداثيات: افتح خرائط جوجل، واضغط على الموقع بزر الفأرة الأيمن، ثم انسخ الرقمين.</p>
+        <div class="card" style="overflow:hidden;margin-top:8px"><iframe id="mapPrev" title="معاينة الموقع" style="width:100%;height:260px;border:0;display:block" loading="lazy"></iframe></div>
+      </div>
+    </div>
+    <div class="ed-foot"><span class="help"><span id="pdMsg"></span> <span class="kbd">Ctrl + S للحفظ · Esc للإغلاق</span></span><div class="row"><button type="button" class="btn btn-ghost" data-close>إلغاء</button><button type="submit" class="btn btn-primary" value="save">حفظ الوحدة</button></div></div>
+  </form>
+</dialog>
+
+<!-- ================= محرر المشروع ================= -->
+<dialog class="editor" id="areaDialog" aria-labelledby="adTitle" style="width:min(640px,calc(100% - 24px))">
+  <form id="areaForm" method="dialog" novalidate style="display:contents">
+    <div class="ed-head"><h2 id="adTitle">مشروع جديد</h2><button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button></div>
+    <div class="ed-body">
+      <div class="field" style="margin-bottom:14px">نوع المشروع<div class="seg" id="areaKindPick" role="radiogroup" style="align-self:flex-start"><button type="button" data-k="res" aria-pressed="true">سكني</button><button type="button" data-k="com" aria-pressed="false">تجاري</button></div><span class="help">التجاري يظهر في تبويب «تجاري» بالموقع، وتُعرض وحداته كمحلات ومكاتب بدل الشقق.</span></div>
+      <div class="field">اسم المشروع<div class="bi"><input name="name" required placeholder="مثال: المشروع المتميز"><input name="name_en" dir="ltr" placeholder="e.g. Distinguished District"></div></div>
+      <div class="field" style="margin-top:14px">المدينة<div class="bi"><input name="city" placeholder="6 أكتوبر"><input name="city_en" dir="ltr" placeholder="6th of October"></div></div>
+      <div class="field" style="margin-top:14px">وصف قصير <span class="help">يظهر في رأس صفحة المشروع.</span><div class="bi"><textarea name="desc" rows="3"></textarea><textarea name="desc_en" rows="3" dir="ltr"></textarea></div></div>
+      <div class="field" style="margin-top:14px">صورة رأس الصفحة
+        <div class="img-edit"><div class="prev"><img id="areaPrev" alt=""></div>
+          <div class="field"><label class="dropzone">⬆ <b>ارفع صورة</b><span>أو اسحبها هنا</span><input type="file" accept="image/*" id="areaFile"></label>
+          <input name="image" dir="ltr" placeholder="أو ضع رابط الصورة"></div></div></div>
+    </div>
+    <div class="ed-foot"><span></span><div class="row"><button type="button" class="btn btn-ghost" data-close>إلغاء</button><button type="submit" class="btn btn-primary" value="save">حفظ</button></div></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/plan-473.js"></script>
+<script src="assets/facades.js"></script>
+<script>
+/* ===================================================================
+   لوحة التحكم — كل البيانات في localStorage (نسخة تجريبية)
+   =================================================================== */
+const LEAD_STATUS = { new: "جديد", contacted: "تم التواصل", interested: "مهتم", closed: "مغلق" };
+const LEAD_COLOR = { new: "#2F5DA8", contacted: "#9A6A12", interested: "#1F6F45", closed: "#7A807F" };
+const STATUS_AR = { current: "قيد الإنشاء", done: "تم التسليم", soon: "قريبًا" };
+const KIND_AR = { res: "سكني", com: "تجاري" };
+const isComArea = id => kindOf(areas.find(a => a.id === id)) === "com";
+let projects = Store.projects(), areas = Store.areas(), leads = Store.leads(), settings = Store.settings();
+let content = Store.get("content", {});
+const $ = id => document.getElementById(id);
+const areaName = id => areas.find(a => a.id === id)?.name || "—";
+const projectName = id => projects.find(p => p.id === id)?.name || (id ? id : "غير محدد");
+const fmtDate = iso => new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+const yearsAr = n => n == 1 ? "سنة واحدة" : n == 2 ? "سنتان" : n <= 10 ? `${n} سنوات` : `${n} سنة`;
+const minPrice = p => p.units?.length ? Math.min(...p.units.map(u => u.price)) : 0;
+function toast(msg, err) { const el = $("toast"); el.textContent = msg; el.className = "toast show" + (err ? " err" : ""); clearTimeout(el._t); el._t = setTimeout(() => el.className = "toast", 2600); }
+function save() {
+  try {
+    [["projects", projects], ["areas", areas], ["leads", leads], ["settings", settings]].forEach(([k, v]) => localStorage.setItem("one_" + k, JSON.stringify(v)));
+    return true;
+  } catch (e) { toast("نفدت المساحة المتاحة في المتصفح. استخدم رابط صورة بدلًا من الرفع، أو صورة أصغر.", true); return false; }
+}
+/* تصغير الصورة المرفوعة (أقصى عرض 1600px) وتحويلها إلى data: — في الإنتاج تُرفع على الخادم */
+function readImage(file, maxW = 1600) {
+  return new Promise((res, rej) => {
+    if (!file.type.startsWith("image/")) return rej(new Error("type"));
+    const r = new FileReader();
+    r.onload = () => {
+      if (file.type === "image/svg+xml") return res(r.result);
+      const img = new Image();
+      img.onload = () => { const k = Math.min(1, maxW / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.82)); };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function dropzone(el, onFiles) {
+  el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("over"); });
+  el.addEventListener("dragleave", () => el.classList.remove("over"));
+  el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("over"); onFiles([...e.dataTransfer.files]); });
+  el.querySelector("input[type=file]").addEventListener("change", e => { onFiles([...e.target.files]); e.target.value = ""; });
+}
+function bars(el, rows, emptyMsg = "لا توجد بيانات بعد.") {
+  const max = Math.max(1, ...rows.map(r => r.v));
+  el.innerHTML = rows.length ? rows.map(r => `<div class="bar-row"><span>${esc(r.k)}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v / max * 100}%;${r.c ? "background:" + r.c : ""}"></div></div><b>${r.v}</b></div>`).join("") : `<div class="empty">${emptyMsg}</div>`;
+}
+
+/* ===== التنقل ===== */
+let current = "overview";
+function show(view) {
+  if (current === "content" && view !== "content" && cmsDirty() && !confirm("لديك تعديلات غير محفوظة في المحتوى. هل تريد المغادرة دون حفظ؟")) return;
+  if (current === "content" && view !== "content") { draft = {}; updateSaveBar(); }
+  current = view;
+  $("crumb").textContent = document.querySelector(`.side-btn[data-view="${view}"]`)?.childNodes[1]?.textContent.trim() || "";
+  closeSide();
+  document.querySelectorAll("[data-section]").forEach(s => s.hidden = s.dataset.section !== view);
+  document.querySelectorAll(".side-btn").forEach(b => b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  renderAll(); window.scrollTo(0, 0);
+  try { history.replaceState(null, "", "#" + view); } catch (e) {}
+}
+document.querySelectorAll(".side-btn").forEach(b => b.onclick = () => show(b.dataset.view));
+function closeSide() { $("side").classList.remove("open"); $("overlay").classList.remove("show"); $("menuBtn").setAttribute("aria-expanded", "false"); }
+$("menuBtn").onclick = () => { const o = !$("side").classList.contains("open"); $("side").classList.toggle("open", o); $("overlay").classList.toggle("show", o); $("menuBtn").setAttribute("aria-expanded", o); };
+$("overlay").onclick = closeSide;
+/* ===== البحث الشامل ===== */
+const gs = $("gSearch"), gr = $("gRes"); let gSel = -1;
+function gRender() {
+  const q = gs.value.trim().toLowerCase(); if (!q) { gr.hidden = true; return; }
+  const has = (...v) => v.join(" ").toLowerCase().includes(q);
+  const U = projects.filter(p => has(p.name, p.name_en, p.id, areaName(p.area))).slice(0, 6);
+  const P = areas.filter(a => has(a.name, a.name_en)).slice(0, 4);
+  const Ld = leads.filter(l => has(l.name, l.phone)).slice(0, 5);
+  const sec = (h, items) => items.length ? `<h4>${h}</h4>` + items.join("") : "";
+  gr.innerHTML = (sec("الوحدات", U.map(p => `<button type="button" data-g="u:${esc(p.id)}"><img src="${esc(safeImg(p.gallery?.[0]) || "assets/img/b1.svg")}" alt=""><span>${esc(p.name)}<small>${esc(areaName(p.area))} · ${STATUS_AR[p.status]}</small></span></button>`))
+    + sec("المشاريع", P.map(a => `<button type="button" data-g="a:${esc(a.id)}"><img src="${esc(safeImg(a.image) || "")}" alt=""><span>${esc(a.name)}<small>${KIND_AR[kindOf(a)]}</small></span></button>`))
+    + sec("العملاء", Ld.map(l => `<button type="button" data-g="l:${esc(l.name)}"><span>${esc(l.name)}<small class="latin" style="text-align:right">${esc(l.phone)} · ${esc(projectName(l.project))}</small></span></button>`))) || `<div class="none">لا توجد نتائج لـ «${esc(gs.value)}»</div>`;
+  gr.hidden = false; gSel = -1;
+}
+gs.addEventListener("input", gRender);
+gs.addEventListener("keydown", e => {
+  const bs = [...gr.querySelectorAll("button")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!bs.length) return; gSel = (gSel + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle("on", i === gSel)); bs[gSel].scrollIntoView({ block: "nearest" }); }
+  if (e.key === "Enter" && bs.length) { e.preventDefault(); (bs[gSel] || bs[0]).click(); }
+  if (e.key === "Escape") { gs.value = ""; gr.hidden = true; gs.blur(); }
+});
+gr.addEventListener("click", e => {
+  const b = e.target.closest("[data-g]"); if (!b) return; const [k, v] = [b.dataset.g.slice(0, 1), b.dataset.g.slice(2)];
+  gr.hidden = true; gs.value = "";
+  if (k === "u") openProject(v); else if (k === "a") { show("areas"); openArea(v); } else { show("leads"); $("leadSearch").value = v; renderLeads(); }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".gsearch")) gr.hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !e.target.closest("input, textarea, select, [contenteditable]") && !document.querySelector("dialog[open]")) { e.preventDefault(); gs.focus(); }
+});
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]"); if (g) show(g.dataset.goto);
+  const a = e.target.closest('[data-action="new-project"]'); if (a) { if (current !== "projects") show("projects"); openProject(); }
+});
+
+/* ===== نظرة عامة ===== */
+function renderOverview() {
+  $("todayLabel").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const cur = projects.filter(p => p.status === "current").length, nNew = leads.filter(l => l.status === "new").length;
+  $("kProjects").textContent = projects.length; $("kProjectsSub").textContent = `${cur} قيد الإنشاء · ${projects.length - cur} مُسلّمة`;
+  $("kLeads").textContent = leads.length; $("kLeadsSub").textContent = `${leads.filter(l => Date.now() - new Date(l.date) < 7 * 864e5).length} خلال آخر 7 أيام`;
+  $("kNew").textContent = nNew; $("qLeads").textContent = nNew ? `${nNew} بانتظار التواصل` : "لا توجد طلبات جديدة";
+  const an = Store.get("analytics", { views: {} }); $("kViews").textContent = Object.values(an.views || {}).reduce((a, b) => a + b, 0);
+  bars($("barsProject"), leads.length ? projects.map(p => ({ k: p.name, v: leads.filter(l => l.project === p.id).length })).filter(r => r.v).sort((a, b) => b.v - a.v) : [], "لا توجد طلبات بعد.");
+  bars($("barsStatus"), leads.length ? Object.keys(LEAD_STATUS).map(s => ({ k: LEAD_STATUS[s], v: leads.filter(l => l.status === s).length, c: LEAD_COLOR[s] })) : [], "لا توجد طلبات بعد.");
+  const recent = leads.slice(0, 5);
+  $("recentLeads").innerHTML = recent.length ? `<table><tbody>${recent.map(l => `<tr><td>${esc(l.name)} ${l.sample ? '<span class="tag t-sample">تجريبي</span>' : ""}</td><td class="latin" style="text-align:right">${esc(l.phone)}</td><td>${esc(projectName(l.project))}</td><td><span class="tag t-${l.status}">${LEAD_STATUS[l.status]}</span></td><td class="muted">${fmtDate(l.date)}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><b>لا توجد طلبات بعد</b>جرّب إرسال طلب من نموذج الموقع، أو أضف طلبات تجريبية من صفحة الطلبات.</div>`;
+  $("newPill").hidden = !nNew; $("newPill").textContent = nNew;
+  $("cntUnits").textContent = projects.length; $("cntAreas").textContent = areas.length;
+  // مخزون الشقق: من قوائم الشقق في كل وحدة تعرض المخطط
+  const invP = projects.filter(p => p.planOn !== false && kindOf(areas.find(a => a.id === p.area)) !== "com").map(p => { const inv = inventoryOf(p); return { p, a: inv.filter(u => u.status === "available").length, r: inv.filter(u => u.status === "reserved").length, s: inv.filter(u => u.status === "sold").length, n: inv.length }; });
+  const T = invP.reduce((o, x) => ({ a: o.a + x.a, r: o.r + x.r, s: o.s + x.s, n: o.n + x.n }), { a: 0, r: 0, s: 0, n: 0 });
+  const pa = T.n ? T.a / T.n * 100 : 0, pr = T.n ? T.r / T.n * 100 : 0;
+  $("invDonut").style.background = `conic-gradient(#2FA866 0 ${pa}%, #E2A04A ${pa}% ${pa + pr}%, #9AA5A3 ${pa + pr}% 100%)`;
+  $("invAvail").textContent = T.a; $("invTotal").textContent = `${T.n} شقة في ${invP.length} وحدة`;
+  $("invRows").innerHTML = invP.sort((x, y) => y.a - x.a).slice(0, 6).map(x => `<div class="inv-row"><button type="button" class="linklike" data-open-inv="${esc(x.p.id)}" style="border:0;background:none;padding:0;text-align:right;cursor:pointer;font:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.p.name)}</button><div class="inv-bar"><i style="width:${x.a / x.n * 100}%;background:#2FA866"></i><i style="width:${x.r / x.n * 100}%;background:#E2A04A"></i><i style="width:${x.s / x.n * 100}%;background:#9AA5A3"></i></div><span class="muted latin">${x.a}/${x.n}</span></div>`).join("") || `<p class="muted">لا توجد شقق على المخطط بعد.</p>`;
+  // مهام مقترحة: أشياء ناقصة قبل النشر
+  const tasks = [];
+  if (nNew) tasks.push({ c: "n", i: nNew, t: `${nNew} طلب جديد بانتظار التواصل`, s: "اتصل بالعميل وغيّر حالة الطلب", go: "leads" });
+  const illus = projects.filter(p => !(p.gallery || []).some(g => /\.(jpe?g|png|webp)$/i.test(g) || String(g).startsWith("data:image/") && !String(g).startsWith("data:image/svg")));
+  if (illus.length) tasks.push({ c: "w", i: illus.length, t: `${illus.length} وحدات بدون صور حقيقية`, s: "ارفع صورًا من تبويب «الصور والمخطط»", go: "projects" });
+  const demoFac = projects.filter(p => p.facadeOn !== false && !p.facade?.img && kindOf(areas.find(a => a.id === p.area)) !== "com");
+  if (demoFac.length) tasks.push({ c: "w", i: demoFac.length, t: `${demoFac.length} وحدات تعرض الواجهة التجريبية`, s: "ارفع صورة الواجهة وحدد الشقق من تبويب «الواجهة التفاعلية»", go: "projects" });
+  const demoInv = projects.filter(p => p.planOn !== false && !(p.inv && p.inv.length) && kindOf(areas.find(a => a.id === p.area)) !== "com");
+  if (demoInv.length) tasks.push({ c: "w", i: demoInv.length, t: `${demoInv.length} وحدات حالة شققها تجريبية`, s: "راجع الحالة والسعر من تبويب «الشقق على المخطط»", go: "projects" });
+  if (!settings.gaId) tasks.push({ c: "n", i: "GA", t: "Google Analytics غير مفعّل", s: "أضف معرّف G-XXXX من الإعدادات", go: "settings" });
+  $("todo").innerHTML = (tasks.length ? tasks : [{ c: "ok", i: "✓", t: "كل شيء جاهز", s: "لا توجد مهام معلّقة" }]).map(x => `<button type="button" class="${x.c}" ${x.go ? `data-goto="${x.go}"` : ""}><i>${x.i}</i><span>${x.t}<small>${x.s}</small></span></button>`).join("");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-open-inv]"); if (b) { openProject(b.dataset.openInv); setTab("inv"); } });
+
+/* ===== الطلبات ===== */
+function fillLeadFilters() {
+  const kp = $("leadProjectFilter").value, ks = $("leadStatusFilter").value;
+  $("leadProjectFilter").innerHTML = `<option value="all">جميع الوحدات</option>` + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("leadStatusFilter").innerHTML = `<option value="all">جميع الحالات</option>` + Object.entries(LEAD_STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("leadProjectFilter").value = kp || "all"; $("leadStatusFilter").value = ks || "all";
+}
+function filteredLeads() {
+  const q = $("leadSearch").value.trim(), p = $("leadProjectFilter").value || "all", s = $("leadStatusFilter").value || "all";
+  return leads.filter(l => (p === "all" || l.project === p) && (s === "all" || l.status === s) && (!q || l.name.includes(q) || l.phone.includes(q)));
+}
+function renderLeads() {
+  const list = filteredLeads();
+  $("leadsBody").innerHTML = list.length ? list.map(l => `<tr>
+    <td class="muted" style="white-space:nowrap">${fmtDate(l.date)}</td>
+    <td><b style="font-weight:500">${esc(l.name)}</b> ${l.sample ? '<span class="tag t-sample">تجريبي</span>' : ""}</td>
+    <td class="latin" style="text-align:right"><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></td>
+    <td>${esc(projectName(l.project))}</td>
+    <td class="muted" style="max-width:240px">${esc(l.message || "—")}</td>
+    <td class="muted">${l.lang === "en" ? "EN" : "AR"}</td>
+    <td><select data-lead="${esc(l.id)}" aria-label="حالة الطلب" style="min-height:34px;padding:4px 8px;width:auto">${Object.entries(LEAD_STATUS).map(([k, v]) => `<option value="${k}" ${k === l.status ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+    <td><div class="actions"><a class="icon-btn" href="https://wa.me/${esc(String(l.phone).replace(/^0/, "20"))}" target="_blank" rel="noopener" title="واتساب">✆</a><button class="icon-btn" data-del-lead="${esc(l.id)}" title="حذف">🗑</button></div></td>
+  </tr>`).join("") : `<tr><td colspan="8"><div class="empty"><b>لا توجد طلبات</b>${leads.length ? "لا توجد نتائج مطابقة للبحث." : "ستظهر هنا الطلبات الواردة من نماذج الموقع."}</div></td></tr>`;
+}
+["leadSearch", "leadProjectFilter", "leadStatusFilter"].forEach(id => $(id).addEventListener("input", renderLeads));
+$("leadsBody").addEventListener("change", e => { const s = e.target.closest("[data-lead]"); if (!s) return; leads.find(l => l.id === s.dataset.lead).status = s.value; save(); renderOverview(); toast("تم تحديث حالة الطلب"); });
+$("leadsBody").addEventListener("click", e => { const d = e.target.closest("[data-del-lead]"); if (!d || !confirm("حذف هذا الطلب؟")) return; leads = leads.filter(l => l.id !== d.dataset.delLead); save(); renderAll(); toast("تم حذف الطلب"); });
+$("exportBtn").onclick = () => {
+  const rows = [["التاريخ", "الاسم", "الهاتف", "الوحدة", "الرسالة", "اللغة", "الحالة"], ...filteredLeads().map(l => [fmtDate(l.date), l.name, l.phone, projectName(l.project), l.message || "", l.lang || "ar", LEAD_STATUS[l.status]])];
+  const csv = "﻿" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "one-leads.csv"; a.click();
+};
+$("seedBtn").onclick = () => {
+  const st = ["new", "new", "contacted", "interested", "new", "closed"];
+  st.forEach((s, i) => leads.unshift({ id: "s" + Date.now().toString(36) + i, sample: true, name: "عميل تجريبي " + (i + 1), phone: "0100000000" + i, project: projects[i % projects.length]?.id || "", message: "", status: s, lang: i % 3 ? "ar" : "en", date: new Date(Date.now() - i * 1.3 * 864e5).toISOString() }));
+  save(); renderAll(); toast("تمت إضافة 6 طلبات تجريبية");
+};
+
+/* ===== الوحدات ===== */
+function fillAreaSelects() {
+  const opts = areas.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+  $("formArea").innerHTML = opts;
+  const keep = $("projectAreaFilter").value;
+  $("projectAreaFilter").innerHTML = `<option value="all">جميع المشاريع</option>` + opts; $("projectAreaFilter").value = keep || "all";
+}
+let unitKind = "all", unitView = "table";
+function renderProjects() {
+  const q = $("projectSearch").value.trim().toLowerCase(), a = $("projectAreaFilter").value || "all", st = $("projectStatusFilter").value;
+  const kOf = p => kindOf(areas.find(x => x.id === p.area));
+  $("unitKind").innerHTML = ["all", "res", "com"].map(k => `<button type="button" data-k="${k}" aria-pressed="${unitKind === k}">${k === "all" ? "الكل" : KIND_AR[k]}<span>${projects.filter(p => k === "all" || kOf(p) === k).length}</span></button>`).join("");
+  const list = projects.filter(p => (unitKind === "all" || kOf(p) === unitKind) && (a === "all" || p.area === a) && (st === "all" || p.status === st) && (p.name + " " + (p.name_en || "") + " " + p.id).toLowerCase().includes(q));
+  const stSel = p => `<select class="st-sel s-${p.status}" data-st="${esc(p.id)}" aria-label="حالة ${esc(p.name)}">${Object.entries(STATUS_AR).map(([k, v]) => `<option value="${k}" ${p.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+  const empty = `<div class="empty"><b>لا توجد وحدات</b>${projects.length ? "لا توجد نتائج مطابقة. جرّب تغيير الفلاتر." : "ابدأ بإضافة وحدتك الأولى."}</div>`;
+  $("unitTable").hidden = unitView !== "table"; $("unitCards").hidden = unitView !== "cards";
+  $("projectsBody").innerHTML = list.length ? list.map(p => { const pl = planOf(p); return `<tr class="clickable" data-row="${esc(p.id)}">
+    <td><div class="p-name"><img class="thumb" src="${esc(safeImg(p.gallery?.[0]) || "assets/img/b1.svg")}" alt=""><div><b>${esc(p.name)} ${p.featured ? '<span class="tag t-current" style="margin-inline-start:4px">مميز</span>' : ""}</b><small class="latin" style="display:block;text-align:right">${esc(p.name_en || "— بدون اسم إنجليزي")}</small></div></div></td>
+    <td>${esc(areaName(p.area))}<div><span class="tag t-${kOf(p)}">${KIND_AR[kOf(p)]}</span></div></td>
+    <td>${stSel(p)}</td>
+    <td class="muted" style="max-width:220px">${esc(p.stage || "—")}${p.status === "current" ? `<div class="bar-track" style="margin-top:6px;max-width:140px"><div class="bar-fill" style="width:${p.progress || 0}%;background:var(--accent)"></div></div>` : ""}</td>
+    <td class="latin" style="text-align:right">${money(minPrice(p))}</td>
+    <td class="muted small" style="white-space:nowrap">${pl.minDown}% · ${yearsAr(pl.maxYears)}</td>
+    <td>${leads.filter(l => l.project === p.id).length}</td>
+    <td><div class="actions"><a class="btn btn-ghost btn-sm" href="project.html?id=${encodeURIComponent(p.id)}" target="_blank">عرض</a><button class="btn btn-primary btn-sm" data-edit="${esc(p.id)}">تعديل</button><button class="icon-btn" data-del="${esc(p.id)}" title="حذف" aria-label="حذف ${esc(p.name)}">🗑</button></div></td>
+  </tr>`; }).join("") : `<tr><td colspan="8">${empty}</td></tr>`;
+  $("unitCards").innerHTML = list.length ? list.map(p => `<div class="card ucard" data-row="${esc(p.id)}" tabindex="0" role="button" aria-label="تعديل ${esc(p.name)}">
+    <div class="im"><img src="${esc(safeImg(p.gallery?.[0]) || "assets/img/b1.svg")}" alt="" loading="lazy"><span class="tag t-${p.status}">${STATUS_AR[p.status]}</span><span class="tag t-${kOf(p)}">${KIND_AR[kOf(p)]}</span></div>
+    <div class="bd"><b>${esc(p.name)}</b><span class="muted small">${esc(areaName(p.area))} · ${esc(p.stage || "—")}</span>
+      ${p.status === "current" ? `<div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${p.progress || 0}%;background:var(--accent)"></div></div>` : ""}</div>
+    <div class="ft"><span>يبدأ من <b class="latin">${money(minPrice(p))}</b></span><span class="muted">${leads.filter(l => l.project === p.id).length} طلب</span></div></div>`).join("") : empty;
+}
+$("unitKind").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { unitKind = b.dataset.k; renderProjects(); } });
+$("unitView").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; unitView = b.dataset.v; $("unitView").querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x === b)); try { localStorage.setItem("one_dash_view", unitView); } catch (er) {} renderProjects(); });
+try { unitView = localStorage.getItem("one_dash_view") === "cards" ? "cards" : "table"; $("unitView").querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === unitView)); } catch (e) {}
+$("projectsBody").addEventListener("change", e => {
+  const sel = e.target.closest("[data-st]"); if (!sel) return;
+  const p = projects.find(x => x.id === sel.dataset.st); p.status = sel.value; if (p.status === "done") p.progress = 100;
+  if (save()) { toast(`«${p.name}»: ${STATUS_AR[p.status]}`); renderAll(); }
+});
+$("unitCards").addEventListener("click", e => { const c = e.target.closest("[data-row]"); if (c) openProject(c.dataset.row); });
+$("unitCards").addEventListener("keydown", e => { const c = e.target.closest("[data-row]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProject(c.dataset.row); } });
+["projectSearch", "projectAreaFilter", "projectStatusFilter"].forEach(id => $(id).addEventListener("input", renderProjects));
+$("projectsBody").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) openProject(ed.dataset.edit);
+  const row = e.target.closest("[data-row]");
+  if (row && !ed && !del && !e.target.closest("a, button, select, input")) openProject(row.dataset.row);
+  if (del) { const p = projects.find(x => x.id === del.dataset.del); if (confirm(`حذف «${p.name}»؟ لا يمكن التراجع عن هذا الإجراء.`)) { projects = projects.filter(x => x !== p); save(); renderAll(); toast("تم حذف الوحدة"); } }
+});
+
+/* ----- محرر الوحدة ----- */
+const pd = $("projectDialog"), pf = $("projectForm");
+let editingId = null, edGallery = [], edUnits = [], edInv = [], edFac = { img: "", w: 0, h: 0, units: [] }, feSel = -1;
+pd.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+function setTab(tab) {
+  pd.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  pd.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("on", p.dataset.pane === tab));
+  if (tab === "loc") updateMap();
+}
+let pdDirty = false;
+const tryClose = () => { if (pdDirty && !confirm("لديك تعديلات غير محفوظة على هذه الوحدة. إغلاق دون حفظ؟")) return false; pdDirty = false; pd.close(); return true; };
+pd.querySelectorAll("[data-close]").forEach(b => b.onclick = tryClose);
+pd.addEventListener("cancel", e => { e.preventDefault(); tryClose(); });
+pf.addEventListener("input", () => { pdDirty = true; tabMarks(); });
+pf.addEventListener("change", () => { pdDirty = true; tabMarks(); });
+pd.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); pf.requestSubmit(); } });
+pf.area.addEventListener("change", () => renderUnits());
+// علامة لكل تبويب: أخضر = مكتمل، ذهبي = ينقصه شيء
+function tabMarks() {
+  const real = edGallery.some(g => /\.(jpe?g|png|webp)$/i.test(g) || (String(g).startsWith("data:image/") && !String(g).startsWith("data:image/svg")));
+  const st = { basic: !!pf.name.value.trim(), desc: !!pf.summary.value.trim(), units: edUnits.some(u => u.price > 0), media: real, loc: !!(pf.lat.value && pf.lng.value) };
+  pd.querySelectorAll(".ed-tabs [data-tab]").forEach(b => { b.querySelector(".ok, .bad")?.remove(); if (b.dataset.tab in st) b.insertAdjacentHTML("beforeend", `<i class="${st[b.dataset.tab] ? "ok" : "bad"}" title="${st[b.dataset.tab] ? "مكتمل" : "ينقصه بيانات"}"></i>`); });
+}
+function openProject(id) {
+  editingId = id || null; pf.reset(); setTab("basic"); $("pdMsg").textContent = "";
+  const p = id ? projects.find(x => x.id === id) : { status: "current", progress: 0, type: "سكني", type_en: "Residential", plan: { ...DEFAULT_PLAN }, units: [{ type: "شقة", type_en: "Apartment", area: 120, rooms: 3, price: 2000000 }], gallery: [], amenities: [], amenities_en: [], location: { ...SITE.hq } };
+  $("pdTitle").textContent = id ? p.name : "وحدة جديدة";
+  $("pdSub").textContent = id ? `${areaName(p.area)} · ${STATUS_AR[p.status]} · ${KIND_AR[kindOf(areas.find(a => a.id === p.area))]}` : "املأ البيانات الأساسية ثم احفظ";
+  $("pdThumb").src = safeImg(p.gallery?.[0]) || "assets/img/b1.svg";
+  $("pdView").hidden = !id; if (id) $("pdView").href = "project.html?id=" + encodeURIComponent(id);
+  ["name", "name_en", "area", "status", "stage", "stage_en", "type", "type_en", "delivery", "delivery_en", "floors", "floors_en", "summary", "summary_en", "desc", "desc_en", "pdf"].forEach(k => { if (pf[k]) pf[k].value = p[k] ?? ""; });
+  if (!id) pf.area.value = areas[0]?.id || "";
+  pf.progress.value = p.progress || 0; $("progOut").textContent = (p.progress || 0) + "%";
+  pf.featured.checked = !!p.featured;
+  pf.amenities.value = (p.amenities || []).join("\n"); pf.amenities_en.value = (p.amenities_en || []).join("\n");
+  const pl = planOf(p); pf.minDown.value = pl.minDown; pf.maxYears.value = pl.maxYears; pf.maxAnnual.value = pl.maxAnnual;
+  pf.lat.value = p.location?.lat ?? ""; pf.lng.value = p.location?.lng ?? ""; pf.locLabel.value = p.location?.label ?? ""; pf.locLabel_en.value = p.location?.label_en ?? "";
+  edGallery = [...(p.gallery || [])]; edUnits = (p.units || []).map(u => ({ ...u }));
+  pf.planOn.checked = p.planOn !== false; edInv = inventoryOf({ ...p, id: p.id || "new" }).map(u => ({ ...u }));
+  pf.facadeOn.checked = p.facadeOn !== false; edFac = p.facade?.img ? JSON.parse(JSON.stringify(p.facade)) : { img: "", w: 0, h: 0, units: [] }; feSel = -1;
+  $("feHint").textContent = p.facade?.img ? "" : "هذه الوحدة يعرض حاليًا مثال الواجهة التجريبي. ارفع صورة العمارة الحقيقية وحدد شققها.";
+  renderUnits(); renderGallery(); planExample(); updateCounts(); renderInv(); renderFac();
+  pd.showModal(); pdDirty = false; tabMarks();
+}
+pf.progress.addEventListener("input", () => $("progOut").textContent = pf.progress.value + "%");
+function updateCounts() { pf.querySelectorAll("[data-count]").forEach(t => { t.nextElementSibling.textContent = `${t.value.length} / ${t.maxLength}`; }); }
+pf.addEventListener("input", e => { if (e.target.matches("[data-count]")) updateCounts(); if (["minDown", "maxYears", "maxAnnual"].includes(e.target.name)) planExample(); if (["lat", "lng"].includes(e.target.name)) { clearTimeout(pf._m); pf._m = setTimeout(updateMap, 600); } });
+function renderUnits() {
+  if (pd.open) { pdDirty = true; setTimeout(tabMarks); }
+  $("thRooms").textContent = isComArea(pf.area.value) ? "الواجهة (م)" : "الغرف";
+  $("unitsBody").innerHTML = edUnits.map((u, i) => `<tr>
+    <td><input data-u="${i}" data-f="type" value="${esc(u.type || "")}" placeholder="شقة"></td>
+    <td><input data-u="${i}" data-f="type_en" value="${esc(u.type_en || "")}" dir="ltr" placeholder="Apartment"></td>
+    <td><input data-u="${i}" data-f="area" type="number" min="0" value="${u.area || ""}" style="width:90px"></td>
+    ${isComArea(pf.area.value) ? `<td><input data-u="${i}" data-f="front" type="number" min="0" step="0.5" value="${u.front || ""}" style="width:80px" title="طول الواجهة بالمتر (0 للمكاتب)"></td>` : `<td><input data-u="${i}" data-f="rooms" type="number" min="0" value="${u.rooms || ""}" style="width:70px"></td>`}
+    <td><input data-u="${i}" data-f="price" value="${u.price ? money(u.price) : ""}" dir="ltr" inputmode="numeric" style="width:140px"></td>
+    <td><button type="button" class="icon-btn" data-del-unit="${i}" title="حذف الشقة">✕</button></td></tr>`).join("") || `<tr><td colspan="6"><div class="empty">لا توجد شقق. أضف شقة واحدة على الأقل.</div></td></tr>`;
+  planExample();
+}
+$("unitsBody").addEventListener("input", e => {
+  const i = e.target.dataset.u; if (i == null) return; const f = e.target.dataset.f;
+  if (f === "price") { const n = +e.target.value.replace(/[^\d]/g, ""); edUnits[i].price = n; e.target.value = n ? money(n) : ""; planExample(); }
+  else edUnits[i][f] = ["area", "rooms", "front"].includes(f) ? +e.target.value : e.target.value;
+});
+$("unitsBody").addEventListener("click", e => { const d = e.target.closest("[data-del-unit]"); if (d) { edUnits.splice(+d.dataset.delUnit, 1); renderUnits(); } });
+$("addUnit").onclick = () => { edUnits.push(isComArea(pf.area.value) ? { type: "محل", type_en: "Shop", area: 40, front: 5, price: 0 } : { type: "شقة", type_en: "Apartment", area: 120, rooms: 3, price: 0 }); renderUnits(); $("unitsBody").querySelector("tr:last-child input")?.focus(); };
+function renderInv() {
+  if (pd.open) { pdDirty = true; setTimeout(tabMarks); }
+  const ST = { available: "متاحة", reserved: "محجوزة", sold: "مباعة" };
+  const c = s => edInv.filter(u => u.status === s).length;
+  $("invSum").textContent = `${edInv.length} شقة · ${c("available")} متاحة · ${c("reserved")} محجوزة · ${c("sold")} مباعة`;
+  $("invBody").innerHTML = edInv.map((u, i) => `<tr>
+    <td><b class="latin">${esc(u.code)}</b></td><td>${u.floor === 0 ? "الأرضي" : "الدور " + u.floor}</td><td>${u.pos === 1 ? "يسار" : "يمين"}</td>
+    <td><select data-inv="${i}" data-f="status">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${u.status === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+    <td><input data-inv="${i}" data-f="price" value="${u.price ? money(u.price) : ""}" dir="ltr" inputmode="numeric" style="width:140px"></td></tr>`).join("");
+}
+$("invBody").addEventListener("input", e => {
+  const i = e.target.dataset.inv; if (i == null) return;
+  if (e.target.dataset.f === "price") { const n = +e.target.value.replace(/[^\d]/g, ""); edInv[i].price = n; e.target.value = n ? money(n) : ""; }
+  else { edInv[i].status = e.target.value; renderInv(); renderFac(); }
+});
+$("invRegen").onclick = () => {
+  if (!confirm("سيُعاد بناء قائمة الشقق حسب عدد الأدوار وأسعار الشقق، وستضيع التعديلات الحالية على الحالة والسعر. متابعة؟")) return;
+  edInv = defaultInventory({ id: editingId || "new", floors: pf.floors.value, status: pf.status.value, units: edUnits.filter(u => u.price > 0) });
+  renderInv(); renderFac();
+};
+
+/* ===== محرر الواجهة: رفع الصورة ورسم مربع فوق كل شقة ===== */
+const FLOOR_NAME = f => (f === 0 ? "الأرضي" : "الدور " + f), POS_NAME = n => (n === 1 ? "يسار" : "يمين");
+const ST_AR = { available: "متاحة", reserved: "محجوزة", sold: "مباعة" };
+const invByCode = c => edInv.find(u => u.code === c);
+function nextCode() {
+  const used = new Set(edFac.units.map(r => r.code));
+  return [...edInv].sort((a, b) => b.floor - a.floor || a.pos - b.pos).find(u => !used.has(u.code))?.code || "";
+}
+function setFacImg(src) {
+  const im = new Image();
+  im.onload = () => { edFac.img = src; edFac.w = im.naturalWidth; edFac.h = im.naturalHeight; $("feHint").textContent = edFac.units.length ? "تم تغيير الصورة مع الإبقاء على المربعات. راجع أماكنها." : "ممتاز. الآن اسحب مربعًا فوق أول شقة."; renderFac(); };
+  im.onerror = () => toast("تعذّر تحميل الصورة", true);
+  im.src = src;
+}
+function renderFac() {
+  if (pd.open) { pdDirty = true; setTimeout(tabMarks); }
+  const has = !!edFac.img;
+  $("feImg").hidden = !has; $("feEmpty").hidden = has; $("feLayer").hidden = !has;
+  if (has && $("feImg").getAttribute("src") !== edFac.img) $("feImg").src = edFac.img;
+  $("feLayer").innerHTML = edFac.units.map((r, i) => { const u = invByCode(r.code); return `<div class="fe-r ${u ? "st-" + u.status : "bad"} ${i === feSel ? "sel" : ""}" data-i="${i}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"><b>${esc(r.code || "؟")}</b>${i === feSel ? "<i data-rs></i>" : ""}</div>`; }).join("");
+  const used = new Set(edFac.units.map(r => r.code));
+  const r = edFac.units[feSel];
+  $("feSel").innerHTML = r ? `<div class="field">رقم الشقة المحددة<select id="feCode">${[...edInv].sort((a, b) => b.floor - a.floor || a.pos - b.pos).map(u => `<option value="${esc(u.code)}" ${u.code === r.code ? "selected" : ""}>${esc(u.code)} · ${FLOOR_NAME(u.floor)} · ${POS_NAME(u.pos)}${used.has(u.code) && u.code !== r.code ? " (محددة)" : ""}</option>`).join("")}</select></div>
+      ${invByCode(r.code) ? `<p class="muted small" style="margin:8px 0 0">الحالة: <b>${ST_AR[invByCode(r.code).status]}</b> — تتغير من تبويب «الشقق على المخطط».</p>` : `<p class="small" style="color:#D14343;margin:8px 0 0">هذا الرقم غير موجود في قائمة الشقق.</p>`}
+      <button type="button" class="btn btn-ghost btn-sm" id="feDel" style="margin-top:10px;color:#C03535">حذف المربع</button>`
+    : `<p class="muted" style="margin:0">${has ? "اسحب بالماوس فوق شقة لرسم مربع، أو اضغط على مربع لتعديله. يمكنك تحريكه بالسحب وتغيير حجمه من الدائرة في الركن." : "ابدأ برفع صورة الواجهة."}</p>`;
+  $("feCount").textContent = `(${edFac.units.length} من ${edInv.length})`;
+  $("feList").innerHTML = edFac.units.map((x, i) => `<button type="button" data-pick="${i}" class="${i === feSel ? "on" : ""}">${esc(x.code || "؟")}</button>`).join("") || `<span class="muted small">لا يوجد بعد.</span>`;
+  const miss = edInv.filter(u => !used.has(u.code)).map(u => u.code);
+  $("feMissing").textContent = has && miss.length ? `شقق لم تُحدد على الصورة: ${miss.join("، ")}. (طبيعي لو الصورة لا تُظهر كل الأدوار — ستظهر للزائر من أزرار الأدوار.)` : "";
+}
+dropzone($("feDrop"), async files => { const f = files[0]; if (!f) return; try { setFacImg(await readImage(f, 1800)); } catch (e) { toast("الملف ليس صورة صالحة", true); } });
+$("feUrlBtn").onclick = () => { const u = $("feUrl").value.trim(); if (!safeImg(u)) { toast("يجب أن يبدأ الرابط بـ https:// أو assets/", true); return; } setFacImg(u); };
+$("feSample").onclick = () => { if (edFac.units.length && !confirm("سيتم استبدال الصورة والمربعات الحالية بالمثال. متابعة؟")) return; const s = FACADES.render1; edFac = { img: s.img, w: s.w, h: s.h, units: s.units.map(r => ({ ...r })) }; feSel = -1; setFacImg(s.img); };
+$("feClear").onclick = () => { if (edFac.units.length && confirm("مسح كل المربعات؟")) { edFac.units = []; feSel = -1; renderFac(); } };
+$("feList").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) { feSel = +b.dataset.pick; renderFac(); } });
+$("feSel").addEventListener("change", e => { if (e.target.id === "feCode" && edFac.units[feSel]) { const c = e.target.value, dup = edFac.units.findIndex((r, i) => r.code === c && i !== feSel); if (dup >= 0) { edFac.units.splice(dup, 1); if (dup < feSel) feSel--; toast(`تم نقل الرقم ${c} إلى هذا المربع`); } edFac.units[feSel].code = c; renderFac(); } });
+$("feSel").addEventListener("click", e => { if (e.target.id === "feDel") { edFac.units.splice(feSel, 1); feSel = -1; renderFac(); } });
+$("feLayer").addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && feSel >= 0 && e.target === $("feLayer")) { e.preventDefault(); edFac.units.splice(feSel, 1); feSel = -1; renderFac(); } });
+(() => {
+  const L = $("feLayer"); let drag = null;
+  const pct = e => { const b = L.getBoundingClientRect(); return { x: Math.min(100, Math.max(0, (e.clientX - b.left) / b.width * 100)), y: Math.min(100, Math.max(0, (e.clientY - b.top) / b.height * 100)) }; };
+  const r2 = v => Math.round(v * 10) / 10;
+  L.addEventListener("pointerdown", e => {
+    if (!edFac.img) return; L.focus({ preventScroll: true }); L.setPointerCapture(e.pointerId);
+    const p = pct(e), rs = e.target.closest("[data-rs]"), box = e.target.closest(".fe-r");
+    if (rs) { drag = { mode: "rs", i: feSel, p }; return; }
+    if (box) { feSel = +box.dataset.i; const r = edFac.units[feSel]; drag = { mode: "mv", i: feSel, p, ox: r.x, oy: r.y }; renderFac(); return; }
+    const el = document.createElement("div"); el.className = "fe-draw"; L.appendChild(el); drag = { mode: "new", p, el };
+  });
+  L.addEventListener("pointermove", e => {
+    if (!drag) return; const q = pct(e);
+    if (drag.mode === "new") { const x = Math.min(q.x, drag.p.x), y = Math.min(q.y, drag.p.y); Object.assign(drag.el.style, { left: x + "%", top: y + "%", width: Math.abs(q.x - drag.p.x) + "%", height: Math.abs(q.y - drag.p.y) + "%" }); return; }
+    const r = edFac.units[drag.i], el = L.querySelector(`.fe-r[data-i="${drag.i}"]`);
+    if (drag.mode === "mv") { r.x = r2(Math.min(100 - r.w, Math.max(0, drag.ox + q.x - drag.p.x))); r.y = r2(Math.min(100 - r.h, Math.max(0, drag.oy + q.y - drag.p.y))); }
+    else { r.w = r2(Math.max(2, q.x - r.x)); r.h = r2(Math.max(2, q.y - r.y)); }
+    Object.assign(el.style, { left: r.x + "%", top: r.y + "%", width: r.w + "%", height: r.h + "%" });
+  });
+  const end = e => {
+    if (!drag) return;
+    if (drag.mode === "new") {
+      const q = pct(e), w = Math.abs(q.x - drag.p.x), h = Math.abs(q.y - drag.p.y); drag.el.remove();
+      if (w > 1.5 && h > 1.5) { edFac.units.push({ code: nextCode(), x: r2(Math.min(q.x, drag.p.x)), y: r2(Math.min(q.y, drag.p.y)), w: r2(w), h: r2(h) }); feSel = edFac.units.length - 1; }
+    }
+    drag = null; renderFac();
+  };
+  L.addEventListener("pointerup", end); L.addEventListener("pointercancel", end);
+})();
+// تكرار شقق دور على باقي الأدوار: نفس المربعات بإزاحة رأسية تساوي ارتفاع الدور
+$("feRepeat").onclick = () => {
+  const r = edFac.units[feSel], src = r && invByCode(r.code);
+  if (!src) { toast("حدد أولًا مربع شقة في الدور الذي تريد تكراره", true); return; }
+  const rows = edFac.units.filter(x => invByCode(x.code)?.floor === src.floor);
+  const top = Math.min(...rows.map(x => x.y)), step = Math.max(...rows.map(x => x.y + x.h)) - top;
+  const used = new Set(edFac.units.map(x => x.code)); let added = 0;
+  [...new Set(edInv.map(u => u.floor))].filter(g => g !== src.floor).forEach(g => rows.forEach(x => {
+    const pos = invByCode(x.code).pos, tgt = edInv.find(u => u.floor === g && u.pos === pos); if (!tgt || used.has(tgt.code)) return;
+    const y = Math.round((x.y + (src.floor - g) * step) * 10) / 10; if (y < 0 || y + x.h > 100.5) return;
+    edFac.units.push({ code: tgt.code, x: x.x, y: Math.min(y, 100 - x.h), w: x.w, h: x.h }); used.add(tgt.code); added++;
+  }));
+  renderFac(); toast(added ? `تمت إضافة ${added} شقة. راجع أماكنها وعدّل لو لزم.` : "لا توجد أدوار أخرى تظهر داخل حدود الصورة", !added);
+};
+
+function planExample() {
+  const minD = +pf.minDown.value || 0, y = Math.max(1, +pf.maxYears.value || 1), mA = +pf.maxAnnual.value || 0;
+  const pr = edUnits.length ? Math.min(...edUnits.map(u => u.price || Infinity)) : 0;
+  if (!pr || pr === Infinity) { $("planExample").innerHTML = "أضف سعرًا للشقق لعرض مثال."; return; }
+  const r = calcPlan({ price: pr, down: pr * minD / 100, annual: 0, years: y });
+  $("planExample").innerHTML = `مثال لأقل شقة سعرًا (<b>${money(pr)}</b> ج.م): مقدم <b>${money(pr * minD / 100)}</b> ج.م، ثم قسط شهري <b>${money(r.monthly)}</b> ج.م لمدة ${yearsAr(y)} (${r.months} شهرًا)${mA ? `، مع إمكانية دفعات سنوية حتى ${mA}% من السعر.` : "، بدون دفعات سنوية."}`;
+}
+function renderGallery() {
+  if (pd.open) { pdDirty = true; setTimeout(tabMarks); }
+  $("galList").innerHTML = edGallery.length ? edGallery.map((g, i) => `<div class="gal-item">${i === 0 ? '<span class="cover">الغلاف</span>' : ""}<img src="${esc(safeImg(g))}" alt="">
+    <div class="ga"><span class="row" style="gap:4px"><button type="button" class="icon-btn" data-mv="${i}" data-d="-1" title="تقديم" ${i === 0 ? "disabled" : ""}>→</button><button type="button" class="icon-btn" data-mv="${i}" data-d="1" title="تأخير" ${i === edGallery.length - 1 ? "disabled" : ""}>←</button></span><button type="button" class="icon-btn" data-rm="${i}" title="حذف">🗑</button></div></div>`).join("") : `<div class="empty" style="grid-column:1/-1">لا توجد صور بعد.</div>`;
+}
+$("galList").addEventListener("click", e => {
+  const mv = e.target.closest("[data-mv]"), rm = e.target.closest("[data-rm]");
+  if (mv) { const i = +mv.dataset.mv, j = i + +mv.dataset.d; [edGallery[i], edGallery[j]] = [edGallery[j], edGallery[i]]; renderGallery(); }
+  if (rm) { edGallery.splice(+rm.dataset.rm, 1); renderGallery(); }
+});
+dropzone($("galDrop"), async files => { for (const f of files) { try { edGallery.push(await readImage(f)); } catch (e) { toast("الملف ليس صورة صالحة", true); } } renderGallery(); });
+$("galAddUrl").onclick = () => { const u = $("galUrl").value.trim(); if (!safeImg(u)) { toast("يجب أن يبدأ الرابط بـ https:// أو assets/", true); return; } edGallery.push(u); $("galUrl").value = ""; renderGallery(); };
+function updateMap() { const la = parseFloat(pf.lat.value), ln = parseFloat(pf.lng.value); if (!isNaN(la) && !isNaN(ln)) $("mapPrev").src = `https://maps.google.com/maps?q=${la},${ln}&z=15&output=embed`; }
+pf.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!pf.name.value.trim()) { setTab("basic"); pf.name.focus(); $("pdMsg").textContent = "اسم الوحدة (بالعربية) مطلوب."; return; }
+  const units = edUnits.filter(u => u.price > 0);
+  if (!units.length) { setTab("units"); $("pdMsg").textContent = "أضف شقة واحدة على الأقل بسعر."; return; }
+  const lines = v => v.split("\n").map(x => x.trim()).filter(Boolean);
+  const data = {
+    name: pf.name.value.trim(), name_en: pf.name_en.value.trim(), area: pf.area.value, status: pf.status.value,
+    stage: pf.stage.value.trim(), stage_en: pf.stage_en.value.trim(), progress: pf.status.value === "done" ? 100 : +pf.progress.value,
+    type: pf.type.value.trim() || "سكني", type_en: pf.type_en.value.trim() || "Residential",
+    delivery: pf.delivery.value.trim(), delivery_en: pf.delivery_en.value.trim(), floors: pf.floors.value.trim(), floors_en: pf.floors_en.value.trim(),
+    summary: pf.summary.value.trim(), summary_en: pf.summary_en.value.trim(), desc: pf.desc.value.trim(), desc_en: pf.desc_en.value.trim(),
+    amenities: lines(pf.amenities.value), amenities_en: lines(pf.amenities_en.value),
+    plan: { minDown: Math.min(90, Math.max(0, +pf.minDown.value || 0)), maxYears: Math.min(15, Math.max(1, +pf.maxYears.value || 1)), maxAnnual: Math.min(50, Math.max(0, +pf.maxAnnual.value || 0)) },
+    units, gallery: edGallery.length ? edGallery : ["assets/img/b1.svg"], pdf: pf.pdf.value.trim(),
+    location: { lat: parseFloat(pf.lat.value) || SITE.hq.lat, lng: parseFloat(pf.lng.value) || SITE.hq.lng, label: pf.locLabel.value.trim() || areaName(pf.area.value), label_en: pf.locLabel_en.value.trim() },
+    featured: pf.featured.checked,
+    planOn: pf.planOn.checked, inv: edInv.map(u => ({ ...u })),
+    facadeOn: pf.facadeOn.checked, facade: edFac.img && edFac.units.length ? JSON.parse(JSON.stringify(edFac)) : null
+  };
+  if (data.featured) projects.forEach(p => p.featured = false);
+  if (editingId) Object.assign(projects.find(p => p.id === editingId), data);
+  else projects.push({ id: (data.name_en || "p").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36), ...data });
+  if (save()) { pdDirty = false; pd.close(); renderAll(); toast(editingId ? "تم حفظ التعديلات ✓" : "تمت إضافة الوحدة ✓"); }
+});
+
+/* ===== المشاريع ===== */
+const ad = $("areaDialog"), af = $("areaForm"); let editingArea = null;
+ad.querySelectorAll("[data-close]").forEach(b => b.onclick = () => ad.close());
+let areaKind = "all";
+function renderAreas() {
+  $("areaKind").innerHTML = ["all", "res", "com"].map(k => `<button type="button" data-k="${k}" aria-pressed="${areaKind === k}">${k === "all" ? "الكل" : KIND_AR[k]}<span>${areas.filter(a => k === "all" || kindOf(a) === k).length}</span></button>`).join("");
+  $("areaCards").innerHTML = areas.filter(a => areaKind === "all" || kindOf(a) === areaKind).map(a => { const n = projects.filter(p => p.area === a.id).length; return `<div class="card area-card">
+    <div class="img"><img src="${esc(safeImg(a.image) || "assets/img/real/facade-beige.jpg")}" alt=""><span class="badge">${n ? `${n} وحدة` : "لا يظهر في الموقع"}</span><span class="tag t-${kindOf(a)} kind">${KIND_AR[kindOf(a)]}</span></div>
+    <div class="body"><b>${esc(a.name)}</b><span class="muted small latin" style="text-align:right">${esc(a.name_en || "— بدون اسم إنجليزي")}</span><span class="muted small">${esc(a.desc || "")}</span>
+      <div class="row"><button class="btn btn-primary btn-sm" data-edit-area="${esc(a.id)}">تعديل</button><a class="btn btn-ghost btn-sm" href="projects.html?area=${esc(a.id)}" target="_blank">عرض الصفحة</a>${n ? "" : `<button class="icon-btn" data-del-area="${esc(a.id)}" title="حذف">🗑</button>`}</div></div></div>`; }).join("");
+}
+function openArea(id) {
+  editingArea = id || null; af.reset();
+  const a = id ? areas.find(x => x.id === id) : { city: "6 أكتوبر", city_en: "6th of October", image: "assets/img/real/facade-beige.jpg" };
+  $("adTitle").textContent = id ? `تعديل: ${a.name}` : "مشروع جديد";
+  ["name", "name_en", "city", "city_en", "desc", "desc_en"].forEach(k => af[k].value = a[k] || "");
+  af.image.value = String(a.image || "").startsWith("data:") ? "" : a.image || ""; af.image.dataset.data = String(a.image || "").startsWith("data:") ? a.image : "";
+  $("areaPrev").src = safeImg(a.image) || "assets/img/real/facade-beige.jpg";
+  setPickKind(kindOf(a));
+  ad.showModal();
+}
+$("addAreaBtn").onclick = () => openArea();
+$("areaKind").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { areaKind = b.dataset.k; renderAreas(); } });
+let pickKind = "res";
+const setPickKind = k => { pickKind = k; $("areaKindPick").querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); };
+$("areaKindPick").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) setPickKind(b.dataset.k); });
+$("areaCards").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit-area]"), del = e.target.closest("[data-del-area]");
+  if (ed) openArea(ed.dataset.editArea);
+  if (del && confirm("حذف هذا المشروع؟")) { areas = areas.filter(a => a.id !== del.dataset.delArea); save(); renderAll(); toast("تم حذف المشروع"); }
+});
+dropzone(af.querySelector(".dropzone"), async ([f]) => { if (!f) return; try { const d = await readImage(f); af.image.dataset.data = d; af.image.value = ""; $("areaPrev").src = d; } catch (e) { toast("الملف ليس صورة صالحة", true); } });
+af.image.addEventListener("input", () => { if (safeImg(af.image.value)) { $("areaPrev").src = af.image.value; af.image.dataset.data = ""; } });
+af.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!af.name.value.trim()) { af.name.focus(); return; }
+  const img = af.image.dataset.data || (safeImg(af.image.value) ? af.image.value.trim() : "") || "assets/img/real/facade-beige.jpg";
+  const data = { name: af.name.value.trim(), name_en: af.name_en.value.trim(), city: af.city.value.trim() || "6 أكتوبر", city_en: af.city_en.value.trim(), desc: af.desc.value.trim(), desc_en: af.desc_en.value.trim(), image: img, kind: pickKind };
+  if (editingArea) Object.assign(areas.find(a => a.id === editingArea), data); else areas.push({ id: "a-" + Date.now().toString(36), ...data });
+  if (save()) { ad.close(); renderAll(); toast(editingArea ? "تم حفظ المشروع" : "تمت إضافة المشروع"); }
+});
+
+/* ===== شروط التقسيط ===== */
+function renderTerms() {
+  $("termsBody").innerHTML = projects.map(p => {
+    const pl = planOf(p), mu = minPrice(p), ex = calcPlan({ price: mu, down: mu * pl.minDown / 100, annual: 0, years: pl.maxYears });
+    return `<tr data-pid="${esc(p.id)}"><td><b style="font-weight:500">${esc(p.name)}</b><div class="muted small">${esc(areaName(p.area))}</div></td>
+      <td><input type="number" data-t="minDown" min="0" max="90" step="5" value="${pl.minDown}" aria-label="أقل مقدم"></td>
+      <td><input type="number" data-t="maxYears" min="1" max="15" value="${pl.maxYears}" aria-label="أقصى مدة"></td>
+      <td><input type="number" data-t="maxAnnual" min="0" max="50" step="5" value="${pl.maxAnnual}" aria-label="أقصى دفعات سنوية"></td>
+      <td class="muted small">${money(mu)} ← مقدم ${money(mu * pl.minDown / 100)}، ثم <b style="color:var(--ink)">${money(ex.monthly)}</b> شهريًا × ${ex.months}</td></tr>`;
+  }).join("");
+}
+$("saveTerms").onclick = () => {
+  document.querySelectorAll("#termsBody tr").forEach(tr => { const p = projects.find(x => x.id === tr.dataset.pid), v = k => +tr.querySelector(`[data-t="${k}"]`).value;
+    p.plan = { minDown: Math.min(90, Math.max(0, v("minDown"))), maxYears: Math.min(15, Math.max(1, v("maxYears") || 1)), maxAnnual: Math.min(50, Math.max(0, v("maxAnnual"))) }; });
+  if (save()) { renderTerms(); toast("تم حفظ شروط التقسيط"); }
+};
+
+/* ===== محتوى الموقع (CMS) ===== */
+let cmsPage = "home", draft = {};
+const valOf = k => k in draft ? draft[k] : (k in content ? content[k] : CONTENT_DEFAULTS[k]);
+const isChanged = f => f.type === "image" ? valOf(f.key) !== f.value : (valOf(f.key) !== f.value || valOf(f.key + "@en") !== f.en);
+const cmsDirty = () => pendingCount() > 0;
+function renderCmsPages() {
+  $("cmsPages").innerHTML = Object.entries(CONTENT_PAGES).map(([id, label]) => {
+    const n = CONTENT_FIELDS.filter(f => f.page === id && isChanged(f)).length;
+    return `<button type="button" data-cms-page="${id}" aria-current="${id === cmsPage}"><span>${label}</span>${n ? `<span class="cnt" title="حقول معدّلة">${n}</span>` : ""}</button>`;
+  }).join("") + `<div class="preview"><a class="btn btn-ghost btn-sm" style="flex:1" target="_blank" href="${previewUrl()}">معاينة AR</a><a class="btn btn-ghost btn-sm" style="flex:1" target="_blank" href="${previewUrl(true)}">EN</a></div>`;
+}
+function previewUrl(en) { const m = { home: "index.html", projects: "projects.html", about: "about.html", contact: "contact.html", general: "index.html" }; return m[cmsPage] + (en ? "?lang=en" : ""); }
+function renderCms() {
+  renderCmsPages();
+  const q = $("cmsSearch").value.trim().toLowerCase();
+  const fields = CONTENT_FIELDS.filter(f => q ? (f.label + " " + f.section + " " + (valOf(f.key) || "") + " " + (valOf(f.key + "@en") || "")).toLowerCase().includes(q) : f.page === cmsPage);
+  const sections = [...new Set(fields.map(f => (q ? CONTENT_PAGES[f.page] + " ← " : "") + f.section))];
+  $("cmsBody").innerHTML = fields.length ? sections.map(sec => `<div class="card cms-section"><header><h3>${esc(sec)}</h3></header>${fields.filter(f => (q ? CONTENT_PAGES[f.page] + " ← " : "") + f.section === sec).map(fieldHtml).join("")}</div>`).join("")
+    : `<div class="card"><div class="empty"><b>لا توجد نتائج</b>جرّب كلمة أخرى.</div></div>`;
+}
+function fieldHtml(f) {
+  const changed = isChanged(f), restore = changed ? `<button type="button" class="btn btn-ghost btn-sm" data-restore="${f.key}">استعادة الأصل</button>` : "";
+  if (f.type === "image") {
+    const v = valOf(f.key) || "";
+    return `<div class="cms-field ${changed ? "changed" : ""}" data-field="${f.key}"><div class="lbl"><b>${esc(f.label)} ${changed ? '<span class="mod">• معدّل</span>' : ""}</b>${restore}</div>
+      <div class="img-edit"><div class="prev"><img src="${esc(safeImg(v))}" alt=""></div><div class="field">
+        <label class="dropzone" data-drop="${f.key}">⬆ <b>ارفع صورة جديدة</b><span>اسحبها هنا أو اضغط للاختيار (يُفضّل عرض 1600px)</span><input type="file" accept="image/*"></label>
+        <input data-key="${f.key}" dir="ltr" value="${esc(v.startsWith("data:") ? "" : v)}" placeholder="${v.startsWith("data:") ? "صورة مرفوعة — أو ضع رابطًا هنا" : "رابط الصورة"}"></div></div></div>`;
+  }
+  const tag = (k, en) => { const v = valOf(k) ?? ""; return f.type === "textarea" ? `<textarea data-key="${k}" rows="3" ${en ? 'dir="ltr"' : ""}>${esc(v)}</textarea>` : `<input data-key="${k}" value="${esc(v)}" ${en ? 'dir="ltr"' : ""}>`; };
+  return `<div class="cms-field ${changed ? "changed" : ""}" data-field="${f.key}"><div class="lbl"><b>${esc(f.label)} ${changed ? '<span class="mod">• معدّل</span>' : ""}</b>${restore}</div>
+    <div class="bi"><div><div class="lang-lbl"><span>العربية</span><span class="lg">AR</span></div>${tag(f.key)}<div class="count" data-c="${f.key}">${(valOf(f.key) || "").length}</div></div>
+    <div><div class="lang-lbl"><span>English</span><span class="lg">EN</span></div>${tag(f.key + "@en", true)}<div class="count" data-c="${f.key}@en">${(valOf(f.key + "@en") || "").length}</div></div></div></div>`;
+}
+// تحديث حالة الحقل (معدّل / أصلي) بدون إعادة رسم الخانات حتى لا يضيع مكان الكتابة
+function markField(key) {
+  const f = CONTENT_FIELDS.find(x => x.key === key.replace("@en", "")), el = document.querySelector(`[data-field="${f.key}"]`);
+  if (el) {
+    const ch = isChanged(f);
+    el.classList.toggle("changed", ch);
+    el.querySelector(".lbl").innerHTML = `<b>${esc(f.label)} ${ch ? '<span class="mod">• معدّل</span>' : ""}</b>${ch ? `<button type="button" class="btn btn-ghost btn-sm" data-restore="${f.key}">استعادة الأصل</button>` : ""}`;
+  }
+  renderCmsPages(); updateSaveBar();
+}
+$("cmsBody").addEventListener("input", e => {
+  const k = e.target.dataset.key; if (!k) return;
+  const f = CONTENT_FIELDS.find(x => x.key === k.replace("@en", ""));
+  if (f.type === "image") { const u = e.target.value.trim(); if (u && !safeImg(u)) return; if (!u) return; draft[k] = u; e.target.closest(".img-edit").querySelector("img").src = u; }
+  else { draft[k] = e.target.value; const c = document.querySelector(`[data-c="${k}"]`); if (c) c.textContent = e.target.value.length; }
+  clearTimeout($("cmsBody")._t); $("cmsBody")._t = setTimeout(() => markField(k), 400); updateSaveBar();
+});
+$("cmsBody").addEventListener("click", e => {
+  const r = e.target.closest("[data-restore]"); if (!r) return;
+  const f = CONTENT_FIELDS.find(x => x.key === r.dataset.restore);
+  draft[f.key] = f.value; if (f.type !== "image") draft[f.key + "@en"] = f.en;
+  document.querySelector(`[data-field="${f.key}"]`).outerHTML = fieldHtml(f); bindDrops(); renderCmsPages(); updateSaveBar();
+});
+function bindDrops() {
+  document.querySelectorAll("[data-drop]:not([data-bound])").forEach(z => { z.dataset.bound = 1; dropzone(z, async ([file]) => {
+    if (!file) return; try { draft[z.dataset.drop] = await readImage(file); markField(z.dataset.drop); const el = document.querySelector(`[data-field="${z.dataset.drop}"]`); el.querySelector("img").src = draft[z.dataset.drop]; toast("الصورة جاهزة. لا تنسَ الحفظ."); }
+    catch (err) { toast("الملف ليس صورة صالحة", true); } }); });
+}
+$("cmsPages").addEventListener("click", e => { const b = e.target.closest("[data-cms-page]"); if (!b) return; cmsPage = b.dataset.cmsPage; $("cmsSearch").value = ""; renderCms(); bindDrops(); });
+$("cmsSearch").addEventListener("input", () => { renderCms(); bindDrops(); });
+function pendingCount() { return Object.keys(draft).filter(k => draft[k] !== (k in content ? content[k] : CONTENT_DEFAULTS[k])).length; }
+function updateSaveBar() {
+  const n = pendingCount();
+  $("saveBar").classList.toggle("show", n > 0);
+  $("saveBarText").textContent = n === 1 ? "لديك تعديل واحد غير محفوظ" : n === 2 ? "لديك تعديلان غير محفوظين" : `لديك ${n} تعديلات غير محفوظة`;
+}
+$("saveCms").onclick = () => {
+  const next = { ...content, ...draft };
+  Object.keys(next).forEach(k => { if (next[k] === CONTENT_DEFAULTS[k]) delete next[k]; });
+  if (Store.set("content", next)) { content = next; draft = {}; renderCms(); bindDrops(); updateSaveBar(); toast("تم حفظ المحتوى. حدّث صفحة الموقع لرؤية التعديلات."); }
+  else toast("نفدت المساحة المتاحة. استخدم رابط صورة بدلًا من الرفع.", true);
+};
+$("discardCms").onclick = () => { draft = {}; renderCms(); bindDrops(); updateSaveBar(); };
+window.addEventListener("beforeunload", e => { if (cmsDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ===== التحليلات ===== */
+const EVENT_LABELS = { generate_lead: "طلب من النموذج", calculator_use: "استخدام الحاسبة", click_whatsapp: "ضغطة واتساب", click_call: "ضغطة اتصال", download_layout: "تحميل المخطط", filter_area: "اختيار مشروع" };
+const PAGE_LABELS = { home: "الرئيسية", projects: "الوحدات", project: "صفحات الوحدات", about: "عن الشركة", contact: "تواصل معنا" };
+function renderAnalytics() {
+  const a = Store.get("analytics", { views: {}, pviews: {}, events: {}, daily: {}, sources: {} }), sum = o => Object.values(o || {}).reduce((x, y) => x + y, 0);
+  const pv = sum(a.pviews), ev = a.events || {};
+  $("aViews").textContent = sum(a.views); $("aPViews").textContent = pv;
+  const top = Object.entries(a.pviews || {}).sort((x, y) => y[1] - x[1])[0]; $("aTopP").textContent = top ? "الأكثر: " + projectName(top[0]) : "—";
+  $("aLeads").textContent = ev.generate_lead || 0; $("aConv").textContent = pv ? `معدل التحويل ${((ev.generate_lead || 0) / pv * 100).toFixed(1)}% من مشاهدات الوحدات` : "—";
+  $("aContact").textContent = (ev.click_whatsapp || 0) + (ev.click_call || 0); $("aContactSub").textContent = `واتساب ${ev.click_whatsapp || 0} · اتصال ${ev.click_call || 0}`;
+  const days = [...Array(14)].map((_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return [d, a.daily?.[d] || 0]; }), mx = Math.max(1, ...days.map(d => d[1]));
+  $("aDaily").innerHTML = days.map(([d, v]) => `<div title="${d}"><b>${v || ""}</b><i style="height:${v / mx * 100}%"></i>${new Date(d).getDate()}</div>`).join("");
+  const msg = "لا توجد بيانات بعد. تصفّح الموقع قليلًا.";
+  bars($("aProjects"), Object.entries(a.pviews || {}).sort((x, y) => y[1] - x[1]).slice(0, 7).map(([k, v]) => ({ k: projectName(k), v })), msg);
+  bars($("aEvents"), Object.entries(ev).filter(([k]) => EVENT_LABELS[k]).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k: EVENT_LABELS[k], v })), msg);
+  bars($("aPages"), Object.entries(a.views || {}).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k: PAGE_LABELS[k] || k, v })), msg);
+  bars($("aSources"), Object.entries(a.sources || {}).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k, v]) => ({ k: k === "direct" ? "مباشر" : k, v })), msg);
+}
+
+/* ===== الإعدادات ===== */
+$("themePick").addEventListener("change", e => { settings = { ...settings, theme: e.target.value }; try { localStorage.removeItem("one_theme"); } catch (er) {} if (save()) toast("تم تغيير تصميم الموقع"); });
+function renderSettings() {
+  document.querySelectorAll('#themePick input').forEach(r => r.checked = r.value === (settings.theme || "a"));
+  $("gaId").value = settings.gaId || "";
+  $("gaState").innerHTML = settings.gaId ? `<span style="color:var(--ok)">● متصل بالمعرّف <span class="latin">${esc(settings.gaId)}</span> (يعمل بعد موافقة الزائر)</span>` : `<span class="muted">● Google Analytics غير متصل</span>`;
+}
+$("gaForm").addEventListener("submit", e => { e.preventDefault(); const v = $("gaId").value.trim().toUpperCase(); if (v && !/^G-[A-Z0-9]{4,}$/.test(v)) { toast("يجب أن يكون المعرّف بالصيغة G-XXXXXXXXXX", true); return; } settings = { ...settings, gaId: v }; if (save()) { renderSettings(); toast(v ? "تم ربط Google Analytics" : "تم إلغاء الربط"); } });
+$("backupBtn").onclick = () => {
+  const data = { version: STORE_VERSION, date: new Date().toISOString(), projects, areas, leads, settings, content };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = `one-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+};
+$("restoreIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.projects) || !Array.isArray(d.areas)) throw 0;
+    if (!confirm("ستُستبدل كل البيانات الحالية بالنسخة الاحتياطية. هل تريد المتابعة؟")) return;
+    projects = d.projects; areas = d.areas; leads = d.leads || []; settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) }; content = d.content || {};
+    if (save() && Store.set("content", content)) { renderAll(); toast("تمت استعادة النسخة الاحتياطية"); }
+  } catch (err) { toast("الملف غير صالح", true); }
+  e.target.value = "";
+});
+$("resetBtn").onclick = () => {
+  if (!confirm("سيُعاد كل شيء إلى البيانات الأصلية، وتُحذف جميع الطلبات والإحصائيات من هذا المتصفح. هل أنت متأكد؟")) return;
+  Store.reset(); projects = Store.projects(); areas = Store.areas(); leads = Store.leads(); settings = Store.settings(); content = {}; draft = {}; renderAll(); toast("تمت استعادة البيانات الأصلية");
+};
+
+function renderAll() { fillAreaSelects(); fillLeadFilters(); renderOverview(); renderLeads(); renderProjects(); renderAreas(); renderTerms(); renderCms(); bindDrops(); renderAnalytics(); renderSettings(); updateSaveBar(); }
+window.addEventListener("storage", () => { projects = Store.projects(); areas = Store.areas(); leads = Store.leads(); settings = Store.settings(); content = Store.get("content", {}); renderAll(); });
+renderAll();
+const startView = location.hash.slice(1); if (document.querySelector(`[data-section="${startView}"]`)) show(startView);
+</script>
+</body>
+</html>
