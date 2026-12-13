@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D89C"/><stop offset=".6" stop-color="#F3E7CF"/><stop offset="1" stop-color="#EDE6D8"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FC3C0"/><stop offset=".5" stop-color="#5E8F8B"/><stop offset="1" stop-color="#2F5D5A"/></linearGradient></defs>
+<rect width="800" height="1000" fill="url(#sky)"/>
+<circle cx="640" cy="200" r="70" fill="#FBEFD6"/>
+<rect x="20" y="300" width="760" height="260" fill="#EDE9E1"/><rect x="20" y="300" width="760" height="24" fill="#173B3A"/>
+<g fill="url(#glass)"><rect x="50" y="350" width="96" height="170" rx="2"/><rect x="170" y="350" width="96" height="170" rx="2"/><rect x="290" y="350" width="96" height="170" rx="2"/><rect x="410" y="350" width="96" height="170" rx="2"/><rect x="530" y="350" width="96" height="170" rx="2"/><rect x="650" y="350" width="96" height="170" rx="2"/></g>
+<rect x="250" y="250" width="300" height="70" rx="10" fill="#173B3A"/><text x="400" y="296" font-family="Manrope,Arial" font-size="34" font-weight="800" fill="#fff" text-anchor="middle">ONE PLAZA</text>
+<g transform="translate(40,560)">
+  <rect width="140" height="300" fill="#F4F1EA"/><rect x="10" y="78" width="120" height="212" fill="#1E3A38"/>
+  <rect x="16" y="84" width="108" height="150" fill="url(#glass)"/><rect x="62" y="240" width="16" height="50" fill="#DC9A2A"/>
+  <path d="M0 40h140v22l-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14V40z" fill="#DC9A2A"/>
+  <rect x="20" y="12" width="100" height="20" rx="4" fill="#fff" opacity=".9"/></g><g transform="translate(188,560)">
+  <rect width="140" height="300" fill="#F4F1EA"/><rect x="10" y="78" width="120" height="212" fill="#1E3A38"/>
+  <rect x="16" y="84" width="108" height="150" fill="url(#glass)"/><rect x="62" y="240" width="16" height="50" fill="#DC9A2A"/>
+  <path d="M0 40h140v22l-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14V40z" fill="#173B3A"/>
+  <rect x="20" y="12" width="100" height="20" rx="4" fill="#fff" opacity=".9"/></g><g transform="translate(336,560)">
+  <rect width="140" height="300" fill="#F4F1EA"/><rect x="10" y="78" width="120" height="212" fill="#1E3A38"/>
+  <rect x="16" y="84" width="108" height="150" fill="url(#glass)"/><rect x="62" y="240" width="16" height="50" fill="#DC9A2A"/>
+  <path d="M0 40h140v22l-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14V40z" fill="#DC9A2A"/>
+  <rect x="20" y="12" width="100" height="20" rx="4" fill="#fff" opacity=".9"/></g><g transform="translate(484,560)">
+  <rect width="140" height="300" fill="#F4F1EA"/><rect x="10" y="78" width="120" height="212" fill="#1E3A38"/>
+  <rect x="16" y="84" width="108" height="150" fill="url(#glass)"/><rect x="62" y="240" width="16" height="50" fill="#DC9A2A"/>
+  <path d="M0 40h140v22l-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14V40z" fill="#173B3A"/>
+  <rect x="20" y="12" width="100" height="20" rx="4" fill="#fff" opacity=".9"/></g><g transform="translate(632,560)">
+  <rect width="140" height="300" fill="#F4F1EA"/><rect x="10" y="78" width="120" height="212" fill="#1E3A38"/>
+  <rect x="16" y="84" width="108" height="150" fill="url(#glass)"/><rect x="62" y="240" width="16" height="50" fill="#DC9A2A"/>
+  <path d="M0 40h140v22l-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14-14 14-14-14V40z" fill="#DC9A2A"/>
+  <rect x="20" y="12" width="100" height="20" rx="4" fill="#fff" opacity=".9"/></g>
+<rect y="860" width="800" height="140" fill="#CFC7B8"/><rect y="860" width="800" height="12" fill="#B5AC9B"/>
+<g fill="#2F5D3A"><circle cx="60" cy="830" r="34"/><circle cx="740" cy="830" r="34"/></g><rect x="56" y="830" width="8" height="40" fill="#5B4632"/><rect x="736" y="830" width="8" height="40" fill="#5B4632"/>
+<text x="400" y="960" font-family="Arial" font-size="20" fill="#7A6F5E" text-anchor="middle">صورة توضيحية · Illustration</text>
+</svg>
